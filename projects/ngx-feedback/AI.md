@@ -45,6 +45,10 @@ the data name stays `idea`.
 - Limits of files (5 per message, 5 MB, the allowed types) live in `FEEDBACK_MAX_FILES`, `FEEDBACK_MAX_FILE_SIZE`,
   `FEEDBACK_FILE_TYPES`, the rules and `server/feedback/api.js`. Change them together.
 - `modern-screenshot` is a dependency loaded with `import()` in `captureArea()`; keep it out of the startup bundle.
+- `@wawjs/ngx-fabric` is a dependency, loaded with `import()` only when someone clicks a draft image; the component
+  imports only its types statically. The editor opens in the panel's own overlay (`.ngx-feedback-editor`).
+- The page tips are `feedbackPages/{pageId}.info` (written with `set_feedback_page`), clamped to 3 lines with a
+  "Show more" button (`aria-expanded`).
 - Browser-only work (keydown listener, router events, `localStorage`, Firebase, Firestore listeners) stays behind
   the platform check in `FeedbackService`. Listeners run only while the panel is open.
 - `skipLibCheck` is on in this package's tsconfigs because the Firebase 13 types use `Temporal`.

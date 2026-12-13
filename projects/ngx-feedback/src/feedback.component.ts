@@ -1,14 +1,21 @@
 import { DOCUMENT, DatePipe } from '@angular/common';
 import {
 	Component,
+	ComponentRef,
 	DestroyRef,
 	ElementRef,
+	Type,
+	ViewContainerRef,
+	afterRenderEffect,
 	computed,
 	effect,
 	inject,
+	inputBinding,
+	outputBinding,
 	signal,
 	viewChild,
 } from '@angular/core';
+import type { FabricImageEditorResult } from '@wawjs/ngx-fabric';
 import { FeedbackPickerComponent } from './feedback-picker.component';
 import { FeedbackRect, captureArea, feedbackArea } from './feedback.capture';
 import {
@@ -187,7 +194,17 @@ interface ComposerFile {
 								@for (file of files(); track file.id) {
 									<li class="ngx-feedback__draft">
 										@if (file.preview) {
-											<img [src]="file.preview" [alt]="file.name" />
+											<button
+												type="button"
+												class="ngx-feedback__edit"
+												[attr.aria-label]="
+													texts.editImage + ': ' + file.name
+												"
+												[attr.title]="texts.editImage"
+												(click)="_edit(file)"
+											>
+												<img [src]="file.preview" alt="" />
+											</button>
 										} @else {
 											<span class="ngx-feedback__draft-name">{{
 												file.name
@@ -285,7 +302,35 @@ interface ComposerFile {
 					</form>
 				} @else {
 					@if (tab() === 'page' && feedbackService.page()?.info; as info) {
-						<p class="ngx-feedback__info">{{ info }}</p>
+						<section
+							class="ngx-feedback__tips"
+							aria-labelledby="ngx-feedback-tips-title"
+						>
+							<h3 id="ngx-feedback-tips-title" class="ngx-feedback__tips-title">
+								{{ texts.tips }}
+							</h3>
+							<p
+								#tips
+								id="ngx-feedback-tips"
+								class="ngx-feedback__info"
+								[class.ngx-feedback__info--open]="tipsOpen()"
+								[class.ngx-feedback__info--long]="tipsLong()"
+								(click)="tipsLong() && tipsOpen.set(!tipsOpen())"
+							>
+								{{ info }}
+							</p>
+							@if (tipsLong() || tipsOpen()) {
+								<button
+									type="button"
+									class="ngx-feedback__more"
+									aria-controls="ngx-feedback-tips"
+									[attr.aria-expanded]="tipsOpen()"
+									(click)="tipsOpen.set(!tipsOpen())"
+								>
+									{{ tipsOpen() ? texts.showLess : texts.showMore }}
+								</button>
+							}
+						</section>
 					}
 
 					<ul class="ngx-feedback__sessions">
@@ -350,6 +395,18 @@ interface ComposerFile {
 					</form>
 				}
 			</section>
+		}
+		@if (editing()) {
+			<div
+				#editorDialog
+				class="ngx-feedback-editor"
+				role="dialog"
+				aria-modal="true"
+				[attr.aria-label]="texts.editImage"
+				tabindex="-1"
+			>
+				<ng-container #editorHost />
+			</div>
 		}
 	`,
 	styles: `
@@ -416,12 +473,53 @@ interface ComposerFile {
 			background: var(--c-primary, #2563eb);
 			color: var(--c-on-primary, #fff);
 		}
-		.ngx-feedback__info {
-			margin: 0;
-			padding: 12px;
+		.ngx-feedback__tips {
+			flex: none;
+			padding: 10px 12px;
 			border-radius: var(--radius-md, 8px);
 			background: var(--c-bg-secondary, #f3f4f6);
+		}
+		.ngx-feedback__tips-title {
+			margin: 0 0 4px;
+			font-size: 0.75rem;
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			color: var(--c-text-muted, #6b7280);
+		}
+		.ngx-feedback__info {
+			display: -webkit-box;
+			margin: 0;
+			overflow: hidden;
+			line-height: 1.45;
 			white-space: pre-line;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 3;
+			line-clamp: 3;
+		}
+		.ngx-feedback__info--long {
+			cursor: pointer;
+		}
+		.ngx-feedback__info--open {
+			display: block;
+			max-height: 40vh;
+			overflow-y: auto;
+			-webkit-line-clamp: unset;
+			line-clamp: none;
+		}
+		.ngx-feedback__more {
+			min-height: 32px;
+			margin-top: 2px;
+			padding: 0;
+			border: 0;
+			background: none;
+			color: var(--c-primary, #2563eb);
+			font: inherit;
+			font-size: 0.875rem;
+			cursor: pointer;
+		}
+		.ngx-feedback__more:hover {
+			text-decoration: underline;
 		}
 		.ngx-feedback__sessions,
 		.ngx-feedback__messages {
@@ -650,6 +748,40 @@ interface ComposerFile {
 			font-size: 0.8125rem;
 			color: var(--c-text-muted, #6b7280);
 		}
+		.ngx-feedback__edit {
+			display: block;
+			width: 100%;
+			height: 100%;
+			padding: 0;
+			border: 0;
+			background: none;
+			cursor: pointer;
+		}
+		.ngx-feedback__edit:focus-visible {
+			outline: var(--focus-ring, 2px solid var(--c-primary, #2563eb));
+			outline-offset: -2px;
+		}
+		.ngx-feedback-editor {
+			position: fixed;
+			z-index: 1001;
+			inset: 0;
+			display: flex;
+			padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+			background: var(--c-bg-primary, #fff);
+			color: var(--c-text, #1f2937);
+			box-sizing: border-box;
+		}
+		@media (min-width: 768px) {
+			.ngx-feedback-editor {
+				inset: 24px;
+				border-radius: var(--radius-lg, 12px);
+				box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45);
+			}
+		}
+		.ngx-feedback-editor:focus {
+			outline: none;
+		}
+		.ngx-feedback__edit img,
 		.ngx-feedback__draft img,
 		.ngx-feedback__file img {
 			width: 100%;
@@ -727,6 +859,18 @@ export class FeedbackComponent {
 	);
 	private readonly _messageInput = viewChild<ElementRef<HTMLTextAreaElement>>('messageInput');
 	private readonly _messageList = viewChild<ElementRef<HTMLElement>>('messageList');
+
+	/** The page tips show 3 lines until they are opened. */
+	protected readonly tipsOpen = signal(false);
+	protected readonly tipsLong = signal(false);
+	private readonly _tips = viewChild<ElementRef<HTMLElement>>('tips');
+
+	/** The draft image open in the image editor of `@wawjs/ngx-fabric`. */
+	protected readonly editing = signal<ComposerFile | null>(null);
+	private readonly _editorHost = viewChild('editorHost', { read: ViewContainerRef });
+	private readonly _editorDialog = viewChild<ElementRef<HTMLElement>>('editorDialog');
+	private readonly _editorType = signal<Type<unknown> | null>(null);
+	private _editorRef: ComponentRef<unknown> | null = null;
 	private _fileId = 0;
 
 	/** The element that had focus before the panel opened, focused again when it closes. */
@@ -734,6 +878,42 @@ export class FeedbackComponent {
 
 	constructor() {
 		inject(DestroyRef).onDestroy(() => this.files().forEach(file => this._revoke(file)));
+
+		// Tips start closed on every page.
+		effect(() => {
+			this.feedbackService.pageId();
+			this.tipsOpen.set(false);
+		});
+
+		// Whether the tips are longer than 3 lines, measured once they are rendered.
+		afterRenderEffect(() => {
+			this.feedbackService.page();
+
+			const tips = this._tips()?.nativeElement;
+
+			if (tips && !this.tipsOpen())
+				this.tipsLong.set(tips.scrollHeight > tips.clientHeight + 1);
+		});
+
+		// The editor is created once its overlay and its lazily loaded component are there.
+		effect(() => {
+			const host = this._editorHost();
+			const type = this._editorType();
+			const file = this.editing();
+
+			if (!host || !type || !file || this._editorRef) return;
+
+			this._editorRef = host.createComponent(type, {
+				bindings: [
+					inputBinding('image', () => file.file),
+					outputBinding<FabricImageEditorResult>('saved', result =>
+						this._edited(file.id, result),
+					),
+					outputBinding('cancelled', () => this._closeEditor()),
+				],
+			});
+			this._editorDialog()?.nativeElement.focus();
+		});
 
 		// Like a chat: the newest message stays in view.
 		effect(() => {
@@ -865,9 +1045,56 @@ export class FeedbackComponent {
 		this.files.update(files => files.filter(item => item.id !== id));
 	}
 
-	/** Escape leaves the picker, then the chat, then closes the panel. */
+	/** Opens a draft image in the image editor; `@wawjs/ngx-fabric` and Fabric load on first use. */
+	protected async _edit(file: ComposerFile): Promise<void> {
+		this.editing.set(file);
+
+		if (this._editorType()) return;
+
+		try {
+			const { FabricImageEditorComponent } = await import('@wawjs/ngx-fabric');
+
+			this._editorType.set(FabricImageEditorComponent);
+		} catch {
+			this.editing.set(null);
+			this.feedbackService.error.set(this.texts.error);
+		}
+	}
+
+	private _edited(id: number, result: FabricImageEditorResult): void {
+		const previous = this.files().find(item => item.id === id);
+
+		if (previous) {
+			this._revoke(previous);
+
+			const name =
+				previous.name.replace(/\.[^.]+$/, '') +
+				`.${result.format === 'jpeg' ? 'jpg' : result.format}`;
+			const preview = this._document.defaultView?.URL.createObjectURL(result.blob) ?? null;
+
+			this.files.update(files =>
+				files.map(item =>
+					item.id === id ? { ...item, file: result.blob, name, preview } : item,
+				),
+			);
+		}
+
+		this._closeEditor();
+	}
+
+	private _closeEditor(): void {
+		this._editorRef?.destroy();
+		this._editorRef = null;
+		this.editing.set(null);
+		setTimeout(() => this._messageInput()?.nativeElement.focus());
+	}
+
+	/** Escape leaves the image editor or the picker, then the chat, then closes the panel. */
 	protected _onEscape(): void {
-		if (this.picking()) this.picking.set(false);
+		// Escape while typing a text in the editor only ends the text.
+		if (this.editing()) {
+			if (!(this._document.activeElement instanceof HTMLTextAreaElement)) this._closeEditor();
+		} else if (this.picking()) this.picking.set(false);
 		else if (this.feedbackService.sessionId()) this.feedbackService.select(null);
 		else if (this.feedbackService.isOpen()) this.feedbackService.close();
 	}

@@ -34,3 +34,8 @@ export const appConfig = {
 
 - Use `@wawjs/ngx-fabric` for Fabric canvas and crop workflows.
 - Keep app-specific drawing tools and object models in the consuming app.
+- To let people mark up an image (arrows, shapes, text, blur, crop), use `FabricImageEditorComponent`
+  (`<ngx-fabric-image-editor [image] (saved) (cancelled)>`) instead of a new editor. It has no modal of its own:
+  put it in the page, modal or overlay of the feature, sized by its container. Load it with
+  `import('@wawjs/ngx-fabric')` when it is not used at startup. `saved` gives a `Blob` at the image's full size.
+- Keep pure editor math in `src/editor/fabric-image-editor.utils.ts` with specs (`npm run test:fabric`).

@@ -22,6 +22,7 @@
 		}
 	],
 	"dependencies": {
+		"@wawjs/ngx-fabric": "^22.0.17",
 		"modern-screenshot": "^4.7.0"
 	},
 	"peerDependencies": {

@@ -30,6 +30,8 @@ export const appConfig = {
 - `FabricDirective` for direct canvas instance control
 - `provideNgxFabric()` for app-wide Fabric defaults
 - `injectFabricCropModalService()` for lazy crop modal service loading with Angular `injectAsync()`
+- `FabricImageEditorComponent` (`<ngx-fabric-image-editor>`): an image editor with drawing, shapes, text, blur and
+  crop, placed wherever the feature needs it
 - `FABRIC_CONFIG`, `FabricConfigInterface`, `FabricConfig`, and `FabricEvents`
 
 ## Notes
@@ -49,6 +51,39 @@ The canvas view is never transformed. Pan (drag the photo, wheel, pinch), zoom, 
 The result is rendered from the canvas, so rotation, flip and skew are baked in at source resolution. PNG keeps transparency; JPEG gets a white background. `FabricCropResult.source` is deprecated and only present when the photo is not rotated or skewed.
 
 Extra options for `FabricCropModalService.open()`: `tools: { rotate, flip, skew, history }` (set a group to `false` to hide it), `labels` (translate every visible string, see `FabricCropLabels`), and `maxEdge` (scale the output down to a longest edge). If only one of `outputWidth` / `outputHeight` is set, the other follows the crop's ratio.
+
+### Image editor
+
+`FabricImageEditorComponent` (`<ngx-fabric-image-editor>`) edits an image in place: pen, highlighter, arrow,
+rectangle, ellipse, text, blur (large pixels over an area, to hide private data) and crop, with colors, three line
+widths, select and move, delete, undo and redo (50 steps). It fills its container and has no frame of its own, so
+the feature that uses it decides where it lives: on a page, in an `ngx-ui` modal, or in its own overlay.
+
+```ts
+import { FabricImageEditorComponent, FabricImageEditorResult } from '@wawjs/ngx-fabric';
+
+@Component({
+	imports: [FabricImageEditorComponent],
+	template: `<ngx-fabric-image-editor
+		[image]="file"
+		(saved)="save($event)"
+		(cancelled)="close()"
+	/>`,
+})
+export class Example {
+	save(result: FabricImageEditorResult) {
+		// result.blob at the full size of the image, result.format, result.width, result.height
+	}
+}
+```
+
+Inputs: `image` (URL, data URL or `Blob`), `tools` (`{ crop: false }` hides a tool), `labels` (every visible
+string, `FabricImageEditorLabels`), `colors`, `widths` (screen pixels), `format` (`png`, `jpeg`, `webp`) and
+`quality`. The image keeps its full size: the canvas is only scaled on screen, and line widths follow the screen.
+Crop flattens what is drawn into the image (undo brings it back). Keyboard: `Ctrl/Cmd+Z` undo,
+`Ctrl/Cmd+Shift+Z` or `Ctrl+Y` redo, `Delete` removes the selection. Browser only: the canvas starts after the
+first render, so the component is safe to render on the server. Load it with `import('@wawjs/ngx-fabric')` when
+it is not needed at startup, so Fabric stays out of the main bundle.
 
 ## AI Coding Agents
 
