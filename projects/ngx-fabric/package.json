@@ -1,6 +1,6 @@
 {
 	"name": "@wawjs/ngx-fabric",
-	"version": "22.0.17",
+	"version": "22.0.18",
 	"description": "Angular Fabric canvas integration package from Web Art Work.",
 	"exports": {
 		".": "./public-api.ts"
