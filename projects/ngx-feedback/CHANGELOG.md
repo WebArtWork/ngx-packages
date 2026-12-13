@@ -1,5 +1,11 @@
 # @wawjs/ngx-feedback
 
+## 22.2.0
+
+### Minor Changes
+
+- [#10](https://github.com/WebArtWork/ngx-packages/pull/10) [`f802a42`](https://github.com/WebArtWork/ngx-packages/commit/f802a42bf3885340907e1ab3ae04ac270dbc92cd) Thanks [@CrackerakiUA](https://github.com/CrackerakiUA)! - The "This page" and "New page ideas" tabs are replaced by a globe button next to close: pressed, the panel shows the sessions about the whole app. New texts `global` and `wholeApp`; `thisPage` and `ideas` are deprecated and no longer shown.
+
 ## 22.1.0
 
 ### Minor Changes
