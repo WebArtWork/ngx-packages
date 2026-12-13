@@ -201,7 +201,7 @@ npx ng build ngx-map
 npm run test:ui
 ```
 
-A focused `npx ng build <package>` needs its `@wawjs/*` dependencies already built into `dist/` (root `tsconfig.json` paths map `@wawjs/ngx-*` to `dist/`). Build order, per `scripts/build-libs.mjs`: ace, core, datetime, translate, http, ui, crud, socket, rtc, tinymce, form, translate-firebase, feedback, map, fabric.
+A focused `npx ng build <package>` needs its `@wawjs/*` dependencies already built into `dist/` (root `tsconfig.json` paths map `@wawjs/ngx-*` to `dist/`). Build order, per `scripts/build-libs.mjs`: ace, core, datetime, translate, http, ui, crud, socket, rtc, tinymce, form, translate-firebase, map, fabric, feedback.
 
 On Windows, prefer `npm.cmd` / `npx.cmd` when invoking commands directly from PowerShell.
 

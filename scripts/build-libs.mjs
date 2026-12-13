@@ -21,9 +21,9 @@ const _libs = [
 	'ngx-tinymce',
 	'ngx-form',
 	'ngx-translate-firebase',
-	'ngx-feedback',
 	'ngx-map',
 	'ngx-fabric',
+	'ngx-feedback',
 ];
 
 const _failedLibs = [];

@@ -14,6 +14,13 @@ export * from './src/crop/fabric-crop-modal.service';
 export * from './src/crop/inject-fabric-crop-modal-service';
 
 /*
+ *  Image editor
+ */
+export * from './src/editor/fabric-image-editor.interfaces';
+export * from './src/editor/fabric-image-editor.utils';
+export * from './src/editor/fabric-image-editor.component';
+
+/*
  *  Bootstrap
  */
 export * from './src/provide-ngx-fabric';

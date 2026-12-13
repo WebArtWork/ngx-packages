@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import axe from 'axe-core';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FeedbackComponent } from './feedback.component';
 import { NgxFeedbackFirestore } from './feedback.interface';
 import { FeedbackService } from './feedback.service';
@@ -383,6 +383,100 @@ describe('FeedbackComponent', () => {
 
 		expect(service.canUpload).toBe(false);
 		expect(document.querySelector('[aria-label="Attach a file"]')).toBeNull();
+	});
+
+	it('shows the page tips in 3 lines and opens them on click', async () => {
+		const scroll = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(120);
+		const client = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(60);
+
+		firestore.set('feedbackPages', 'P1_~', {
+			projectId: 'P1',
+			path: '/',
+			title: 'Home',
+			info: 'One.\nTwo.\nThree.\nFour.',
+		});
+
+		const fixture = TestBed.createComponent(HostComponent);
+
+		document.body.appendChild(fixture.nativeElement);
+		TestBed.inject(FeedbackService).open();
+		await settle();
+
+		const tips = document.getElementById('ngx-feedback-tips')!;
+		const more = document.querySelector<HTMLButtonElement>('.ngx-feedback__more')!;
+
+		expect(document.querySelector('.ngx-feedback__tips')?.textContent).toContain(
+			'About this page',
+		);
+		expect(more.getAttribute('aria-expanded')).toBe('false');
+		expect(more.getAttribute('aria-controls')).toBe('ngx-feedback-tips');
+		expect(more.textContent).toContain('Show more');
+
+		more.click();
+		await settle();
+
+		expect(tips.classList).toContain('ngx-feedback__info--open');
+		expect(more.getAttribute('aria-expanded')).toBe('true');
+		expect(more.textContent).toContain('Show less');
+
+		tips.click();
+		await settle();
+
+		expect(tips.classList).not.toContain('ngx-feedback__info--open');
+
+		scroll.mockRestore();
+		client.mockRestore();
+	});
+
+	it('gives every draft image a named button that opens the image editor', async () => {
+		const createObjectURL = vi.fn(() => 'blob:preview');
+
+		Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+		TestBed.resetTestingModule();
+		TestBed.configureTestingModule({
+			providers: [
+				provideRouter([]),
+				provideNgxFeedback({
+					projectId: 'P1',
+					firestore: () => firestore.fs,
+					user: () => ({ id: 'u1' }),
+					upload: async ({ name }) => `https://files.test/${name}`,
+				}),
+			],
+		});
+		firestore.set('feedbackSessions', 's1', {
+			projectId: 'P1',
+			pageId: 'P1_~',
+			path: '/',
+			kind: 'page',
+			title: 'Logo',
+			userId: 'x',
+			userName: 'A',
+			createdAt: 1,
+		});
+
+		const fixture = TestBed.createComponent(HostComponent);
+		const service = TestBed.inject(FeedbackService);
+
+		document.body.appendChild(fixture.nativeElement);
+		service.open();
+		await settle();
+		service.select('s1');
+		await settle();
+
+		const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+
+		Object.defineProperty(input, 'files', {
+			value: [new File(['png'], 'shot.png', { type: 'image/png' })],
+			configurable: true,
+		});
+		input.dispatchEvent(new Event('change'));
+		await settle();
+
+		const edit = document.querySelector<HTMLButtonElement>('.ngx-feedback__edit')!;
+
+		expect(createObjectURL).toHaveBeenCalled();
+		expect(edit.getAttribute('aria-label')).toBe('Edit the image: shot.png');
 	});
 
 	it('does not open when the app hides it', async () => {

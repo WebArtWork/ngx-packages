@@ -154,6 +154,10 @@ export interface NgxFeedbackTexts {
 	sending: string;
 	fileTooLarge: string;
 	tooManyFiles: string;
+	editImage: string;
+	tips: string;
+	showMore: string;
+	showLess: string;
 }
 
 export const DEFAULT_FEEDBACK_TEXTS: NgxFeedbackTexts = {
@@ -167,8 +171,8 @@ export const DEFAULT_FEEDBACK_TEXTS: NgxFeedbackTexts = {
 	wholeApp: 'Whole app',
 	noIdeas:
 		'Nothing about the whole app yet. Start a session: a missing page, an idea or a question.',
-	newSession: 'What do you want to discuss on this page?',
-	newIdea: 'What do you want to discuss about the whole app?',
+	newSession: 'New topic about this page',
+	newIdea: 'New topic about the app',
 	sessionTitle: 'Topic',
 	start: 'Start',
 	yourName: 'Your name',
@@ -191,6 +195,10 @@ export const DEFAULT_FEEDBACK_TEXTS: NgxFeedbackTexts = {
 	sending: 'Sending…',
 	fileTooLarge: 'A file can be at most 5 MB.',
 	tooManyFiles: 'A message can have at most 5 files.',
+	editImage: 'Edit the image',
+	tips: 'About this page',
+	showMore: 'Show more',
+	showLess: 'Show less',
 };
 
 /** Largest file a message may carry, in bytes. */

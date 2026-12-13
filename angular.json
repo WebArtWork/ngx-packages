@@ -84,6 +84,13 @@
 						}
 					},
 					"defaultConfiguration": "production"
+				},
+				"test": {
+					"builder": "@angular/build:unit-test",
+					"options": {
+						"tsConfig": "projects/ngx-fabric/tsconfig.spec.json",
+						"buildTarget": "::development"
+					}
 				}
 			}
 		},
@@ -318,7 +325,7 @@
 							"projects/ngx-feedback/CHANGELOG.md",
 							"projects/ngx-feedback/firestore.rules"
 						],
-						"allowedNonPeerDependencies": ["modern-screenshot"]
+						"allowedNonPeerDependencies": ["^@wawjs/", "modern-screenshot"]
 					},
 					"configurations": {
 						"production": {

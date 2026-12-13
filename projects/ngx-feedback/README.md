@@ -3,7 +3,8 @@
 Feedback chats on every page of an Angular app. Anyone who uses the app presses a key combination
 (`Alt+Shift+F` by default) and gets a panel for the page they are on:
 
-- **What this page is for**: a short explanation the team writes, so people understand the page.
+- **About this page**: tips the team writes from the sessions, so people understand the page. The first 3 lines
+  show above the sessions; a click shows them all.
 - **Sessions of this page**: chats where people discuss what the page should have. Anyone can start one.
 - **Whole app** (the globe button next to close): chats about the app as a whole, such as a missing page or an
   idea that is not about one page.
@@ -58,7 +59,7 @@ Without a `firebase` option the feedback goes to the `webart-work` Firebase proj
 - `projectId` must be a project in the webart-work MCP (`list_projects`); its rules reject other ids.
 - The rules are kept by Web Art Work; you add nothing.
 - Developers of the project read and answer the feedback with the webart-work MCP tools: `list_feedback`,
-  `get_feedback_session`, `reply_feedback`, `set_feedback_page` (the page explanation) and `set_feedback_used`
+  `get_feedback_session`, `reply_feedback`, `set_feedback_page` (the page tips) and `set_feedback_used`
   (mark the messages a change was built from).
 
 ### Your own Firebase project
@@ -90,6 +91,10 @@ No indexes are needed: the panel only filters by equality.
 Up to 5 files per message, 5 MB each: images, PDF and plain text. The area picker renders the page with
 [`modern-screenshot`](https://github.com/qq15725/modern-screenshot), loaded only when someone takes a screenshot;
 the panel itself is never in it. Enter in the picker takes the whole screen, Escape cancels.
+
+Click a draft image to edit it before sending: the image editor of `@wawjs/ngx-fabric` opens over the panel with
+pen, highlighter, arrows, shapes, text, blur (to hide private data) and crop. It and Fabric load only when someone
+opens it.
 
 - **Default project:** files go to the it.webart.work API (`POST /api/feedback/upload`), which stores them in
   Cloudflare R2, container `ngx-feedback`, and returns a public URL saved in the message. Files are public like the
