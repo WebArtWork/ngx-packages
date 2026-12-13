@@ -6,8 +6,9 @@ import {
 	createFeedbackFirebase,
 } from './feedback.firebase';
 
-function fakeModules(currentUser: { uid: string; displayName?: string } | null = null) {
+function fakeModules(current: { uid: string; displayName?: string } | null = null) {
 	const apps: { name: string; options: unknown }[] = [];
+	const currentUser = current && { ...current, getIdToken: async () => `token-${current.uid}` };
 	const auth = { currentUser, authStateReady: vi.fn(async () => undefined) };
 	const modules = {
 		app: {
@@ -32,7 +33,9 @@ function fakeModules(currentUser: { uid: string; displayName?: string } | null =
 		},
 		auth: {
 			getAuth: () => auth,
-			signInAnonymously: vi.fn(async () => ({ user: { uid: 'anon-1' } })),
+			signInAnonymously: vi.fn(async () => ({
+				user: { uid: 'anon-1', getIdToken: async () => 'token-anon-1' },
+			})),
 		},
 	};
 
@@ -89,6 +92,18 @@ describe('createFeedbackFirebase', () => {
 			).user(),
 		).toEqual({ id: 'u7', name: 'Olena' });
 		expect(signedIn.raw.auth.signInAnonymously).not.toHaveBeenCalled();
+	});
+
+	it('gives the ID token of the signed-in user for uploads', async () => {
+		const signedIn = fakeModules({ uid: 'u7' });
+
+		expect(
+			await createFeedbackFirebase(
+				WEBART_WORK_FIREBASE,
+				undefined,
+				async () => signedIn.modules,
+			).token(),
+		).toBe('token-u7');
 	});
 
 	it('defaults to the public webart-work project', () => {

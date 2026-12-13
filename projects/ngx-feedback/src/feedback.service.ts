@@ -3,7 +3,10 @@ import { DestroyRef, PLATFORM_ID, Service, computed, effect, inject, signal } fr
 import { NavigationEnd, Router } from '@angular/router';
 import {
 	DEFAULT_FEEDBACK_TEXTS,
+	FeedbackAttachment,
+	FeedbackDraft,
 	FeedbackKind,
+	FeedbackUploadRequest,
 	FeedbackMessage,
 	FeedbackPage,
 	FeedbackSession,
@@ -11,6 +14,7 @@ import {
 	NGX_FEEDBACK_CONFIG,
 	NgxFeedbackFirestore,
 	NgxFeedbackTexts,
+	FEEDBACK_MAX_FILES,
 } from './feedback.interface';
 import {
 	feedbackIdeaPageId,
@@ -25,6 +29,16 @@ const SESSIONS = 'feedbackSessions';
 const MESSAGES = 'feedbackMessages';
 const PAGES = 'feedbackPages';
 const NAME_KEY = 'ngx-feedback-name';
+
+function readDataUrl(view: Window & typeof globalThis, file: Blob): Promise<string> {
+	return new Promise((resolve, reject) => {
+		const reader = new view.FileReader();
+
+		reader.onload = () => resolve(String(reader.result));
+		reader.onerror = () => reject(reader.error);
+		reader.readAsDataURL(file);
+	});
+}
 
 /**
  * State of the feedback panel: the current page, its sessions and the open chat. Firestore listeners run only
@@ -67,6 +81,12 @@ export class FeedbackService {
 
 	/** The name people sign their messages with, kept in this browser. */
 	readonly userName = signal(this._readName());
+
+	/** How files are stored, or `null` when this app has no upload (own Firebase project without `upload`). */
+	private readonly _upload = this._uploadFunction();
+
+	/** Whether people can attach files and screenshots. */
+	readonly canUpload = this._upload !== null;
 
 	private _firestore?: Promise<NgxFeedbackFirestore>;
 	private _userId?: Promise<string>;
@@ -187,29 +207,45 @@ export class FeedbackService {
 		});
 	}
 
-	/** Sends a message to the open session. */
-	async send(text: string): Promise<boolean> {
+	/** Sends a message to the open session, with screenshots and files uploaded first. */
+	async send(text: string, drafts: FeedbackDraft[] = []): Promise<boolean> {
 		const body = text.trim().slice(0, 2000);
 		const session = this.session();
+		const files = this._upload ? drafts.slice(0, FEEDBACK_MAX_FILES) : [];
 
-		if (!body || !session) return false;
+		if ((!body && !files.length) || !session) return false;
 
-		const id = await this._write(
-			async (fs, userId) =>
-				(
-					await fs.addDoc(fs.collection(fs.db, MESSAGES), {
+		const id = await this._write(async (fs, userId) => {
+			const attachments: FeedbackAttachment[] = await Promise.all(
+				files.map(async draft => ({
+					url: await this._upload!({
+						file: draft.file,
+						name: draft.name,
 						projectId: this._config.projectId,
 						sessionId: session.id,
-						pageId: session.pageId,
-						userId,
-						userName: this.userName(),
-						text: body,
-						createdAt: Date.now(),
-						isUsed: false,
-						fromTeam: false,
-					})
-				).id,
-		);
+					}),
+					name: draft.name.slice(0, 120),
+					mime: draft.file.type,
+					size: draft.file.size,
+					...(draft.area ? { area: draft.area } : {}),
+				})),
+			);
+
+			return (
+				await fs.addDoc(fs.collection(fs.db, MESSAGES), {
+					projectId: this._config.projectId,
+					sessionId: session.id,
+					pageId: session.pageId,
+					userId,
+					userName: this.userName(),
+					text: body,
+					createdAt: Date.now(),
+					isUsed: false,
+					fromTeam: false,
+					...(attachments.length ? { attachments } : {}),
+				})
+			).id;
+		});
 
 		return id !== null;
 	}
@@ -250,6 +286,36 @@ export class FeedbackService {
 
 			return user.id;
 		}));
+	}
+
+	private _uploadFunction(): ((request: FeedbackUploadRequest) => Promise<string>) | null {
+		if (this._config.upload === false) return null;
+		if (this._config.upload) return this._config.upload;
+		// The it.webart.work API accepts tokens of the webart-work project only.
+		if (this._config.firebase || this._config.firestore) return null;
+
+		const apiUrl = (this._config.apiUrl ?? 'https://it.webart.work').replace(/\/$/, '');
+
+		return async ({ file, name, projectId, sessionId }) => {
+			const view = this._document.defaultView as Window & typeof globalThis;
+			const [token, dataUrl] = await Promise.all([
+				this._defaultFirebase().token(),
+				readDataUrl(view, file),
+			]);
+			const response = await view.fetch(`${apiUrl}/api/feedback/upload`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+				body: JSON.stringify({ projectId, sessionId, name, dataUrl }),
+			});
+
+			if (!response.ok) throw new Error(`ngx-feedback: upload failed (${response.status})`);
+
+			const { url } = (await response.json()) as { url?: string };
+
+			if (!url) throw new Error('ngx-feedback: upload returned no url');
+
+			return url;
+		};
 	}
 
 	/** The second Firebase app of the package: webart-work by default, or the project the app configured. */

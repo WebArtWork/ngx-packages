@@ -31,6 +31,46 @@ export interface FeedbackMessage {
 	isUsed: boolean;
 	/** Written by the team through the webart-work MCP. */
 	fromTeam: boolean;
+	/** Screenshots of page areas and attached files, at most 5. */
+	attachments?: FeedbackAttachment[];
+}
+
+/** The part of the page a screenshot shows, so the team knows what a person pointed at. */
+export interface FeedbackArea {
+	/** Position and size in page pixels (scroll included). */
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+	viewportWidth: number;
+	viewportHeight: number;
+	/** A CSS selector of the element in the middle of the area. */
+	selector: string;
+}
+
+/** A stored file of a message. */
+export interface FeedbackAttachment {
+	url: string;
+	name: string;
+	mime: string;
+	size: number;
+	/** Set for a screenshot taken with the area picker. */
+	area?: FeedbackArea;
+}
+
+/** A file that waits in the composer until the message is sent. */
+export interface FeedbackDraft {
+	file: Blob;
+	name: string;
+	area?: FeedbackArea;
+}
+
+/** What an upload function gets: the file and the session it belongs to. */
+export interface FeedbackUploadRequest {
+	file: Blob;
+	name: string;
+	projectId: string;
+	sessionId: string;
 }
 
 /** What a page is for, written by the team (`feedbackPages/{pageId}`). */
@@ -96,6 +136,18 @@ export interface NgxFeedbackTexts {
 	used: string;
 	loading: string;
 	error: string;
+	messagePlaceholder: string;
+	attachFile: string;
+	selectArea: string;
+	removeAttachment: string;
+	screenshot: string;
+	pickHint: string;
+	pickWhole: string;
+	cancel: string;
+	capturing: string;
+	sending: string;
+	fileTooLarge: string;
+	tooManyFiles: string;
 }
 
 export const DEFAULT_FEEDBACK_TEXTS: NgxFeedbackTexts = {
@@ -118,7 +170,35 @@ export const DEFAULT_FEEDBACK_TEXTS: NgxFeedbackTexts = {
 	used: 'Used by the team',
 	loading: 'Loading…',
 	error: 'Something went wrong. Try again.',
+	messagePlaceholder: 'Write a message',
+	attachFile: 'Attach a file',
+	selectArea: 'Select a part of the page',
+	removeAttachment: 'Remove',
+	screenshot: 'Screenshot',
+	pickHint: 'Drag over the part you mean, or click an element.',
+	pickWhole: 'Whole screen',
+	cancel: 'Cancel',
+	capturing: 'Taking the screenshot…',
+	sending: 'Sending…',
+	fileTooLarge: 'A file can be at most 5 MB.',
+	tooManyFiles: 'A message can have at most 5 files.',
 };
+
+/** Largest file a message may carry, in bytes. */
+export const FEEDBACK_MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+/** Most files a message may carry. */
+export const FEEDBACK_MAX_FILES = 5;
+
+/** File types people may attach. */
+export const FEEDBACK_FILE_TYPES = [
+	'image/png',
+	'image/jpeg',
+	'image/webp',
+	'image/gif',
+	'application/pdf',
+	'text/plain',
+];
 
 /** A Firebase web config (`FirebaseOptions` of `firebase/app`). */
 export interface FeedbackFirebaseOptions {
@@ -153,6 +233,17 @@ export interface NgxFeedbackConfig {
 
 	/** Advanced: your own user instead of the anonymous sign-in of the package. Asked for before the first write. */
 	user?: () => FeedbackUser | Promise<FeedbackUser>;
+
+	/**
+	 * Stores screenshots and attached files and returns their URL. With the default Firebase project the files go
+	 * to the it.webart.work API (Cloudflare R2, container `ngx-feedback`). With your own Firebase project there is
+	 * no default: pass your own function, or the panel hides the attach and screenshot buttons. `false` turns
+	 * them off.
+	 */
+	upload?: ((request: FeedbackUploadRequest) => Promise<string>) | false;
+
+	/** API that stores files with the default Firebase project. Defaults to `https://it.webart.work`. */
+	apiUrl?: string;
 
 	/** Key combination that opens and closes the panel. Defaults to `alt+shift+f`; `''` turns it off. */
 	hotkey?: string;
