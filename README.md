@@ -1,112 +1,40 @@
 ﻿# ngx-packages
 
-A modular ecosystem of Angular-first packages and documentation-driven websites built by Web Art Work.
+Angular 22 libraries from Web Art Work, published on npm as `@wawjs/ngx-*`. Each package is released on its
+own; live demos and API docs of all of them are in [ngx-app](https://ngx-app.webart.work)
+([source](https://github.com/WebArtWork/ngx-app)).
 
-## overview
+## Packages
 
-**ngx-packages** is a collection of reusable Angular libraries + live documentation websites.
-Each package is isolated, documented, and can evolve independently.
+| Package | npm | What it does | Docs |
+| --- | --- | --- | --- |
+| [`@wawjs/ngx-core`](projects/ngx-core/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-core)](https://www.npmjs.com/package/@wawjs/ngx-core) | SSR-safe services: core, DOM, emitter, store, meta, resources | [demo](https://ngx-app.webart.work/core/) |
+| [`@wawjs/ngx-http`](projects/ngx-http/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-http)](https://www.npmjs.com/package/@wawjs/ngx-http) | HTTP and network state | [demo](https://ngx-app.webart.work/http/) |
+| [`@wawjs/ngx-crud`](projects/ngx-crud/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-crud)](https://www.npmjs.com/package/@wawjs/ngx-crud) | Signal-first collections with offline writes | [demo](https://ngx-app.webart.work/crud/) |
+| [`@wawjs/ngx-ui`](projects/ngx-ui/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-ui)](https://www.npmjs.com/package/@wawjs/ngx-ui) | UI components, theme, startup screen | [demo](https://ngx-app.webart.work/ui/) |
+| [`@wawjs/ngx-form`](projects/ngx-form/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-form)](https://www.npmjs.com/package/@wawjs/ngx-form) | Dynamic forms from a schema | [demo](https://ngx-app.webart.work/form/) |
+| [`@wawjs/ngx-map`](projects/ngx-map/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-map)](https://www.npmjs.com/package/@wawjs/ngx-map) | Google Maps, address search, Photon geocoding | [demo](https://ngx-app.webart.work/map/) |
+| [`@wawjs/ngx-translate`](projects/ngx-translate/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-translate)](https://www.npmjs.com/package/@wawjs/ngx-translate) | Languages and runtime translations | [demo](https://ngx-app.webart.work/translate/) |
+| [`@wawjs/ngx-translate-firebase`](projects/ngx-translate-firebase/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-translate-firebase)](https://www.npmjs.com/package/@wawjs/ngx-translate-firebase) | Custom translations in Firestore with an editor page | [demo](https://ngx-app.webart.work/translate-firebase/) |
+| [`@wawjs/ngx-datetime`](projects/ngx-datetime/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-datetime)](https://www.npmjs.com/package/@wawjs/ngx-datetime) | Date and time helpers, calendar and picker | [demo](https://ngx-app.webart.work/datetime/) |
+| [`@wawjs/ngx-socket`](projects/ngx-socket/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-socket)](https://www.npmjs.com/package/@wawjs/ngx-socket) | Socket.IO connection and events | [demo](https://ngx-app.webart.work/socket/) |
+| [`@wawjs/ngx-rtc`](projects/ngx-rtc/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-rtc)](https://www.npmjs.com/package/@wawjs/ngx-rtc) | WebRTC media and peer connections | [demo](https://ngx-app.webart.work/rtc/) |
+| [`@wawjs/ngx-ace`](projects/ngx-ace/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-ace)](https://www.npmjs.com/package/@wawjs/ngx-ace) | Ace code editor | [demo](https://ngx-app.webart.work/ace/) |
+| [`@wawjs/ngx-fabric`](projects/ngx-fabric/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-fabric)](https://www.npmjs.com/package/@wawjs/ngx-fabric) | Fabric.js canvas | [demo](https://ngx-app.webart.work/fabric/) |
+| [`@wawjs/ngx-tinymce`](projects/ngx-tinymce/README.md) | [![npm](https://img.shields.io/npm/v/@wawjs/ngx-tinymce)](https://www.npmjs.com/package/@wawjs/ngx-tinymce) | TinyMCE rich text editor | [demo](https://ngx-app.webart.work/tinymce/) |
 
-The ecosystem is designed to:
+## Versions
 
-- scale across multiple apps
-- support plugin-based architecture
-- be portable to other frameworks (React, Vue)
+The major version of every package is the Angular major it supports (`22.x.y` for Angular 22). Minor and patch
+numbers are per package. Each package's changes are in its `CHANGELOG.md` and in the GitHub release of each
+version; `BREAKING.md` describes upgrades between majors. Releases up to 22.0.17 were made together and are
+listed in the root [CHANGELOG.md](CHANGELOG.md).
 
----
+## Contributing
 
-## ecosystem structure
+Every change goes through a pull request with a changeset; merging the release pull request publishes to npm.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### core platforms
+## License
 
-- **ngx.webart.work** â†’ main entry for all ngx packages
-- **ngx-default.webart.work** â†’ default Angular starter project
-
----
-
-## packages
-
-### base packages
-
-- **ngx-core** â†’ Core, Dom, Emitter, Store, Meta
-- **ngx-ui** â†’ Theme
-- **ngx-translate** â†’ Translate, Language
-- **ngx-translate-firebase** → custom translations in Firestore: service, key selector, admin page
-- **ngx-http** â†’ Network, Http
-- **ngx-socket** â†’ Socket
-- **ngx-crud** â†’ Crud
-- **ngx-rtc** â†’ RTC
-- **ngx-datetime** â†’ Datetime
-
-### editor & tools
-
-- **ngx-ace** â†’ Code editor integration
-- **ngx-fabric** â†’ Canvas / graphics
-- **ngx-tinymce** â†’ Rich text editor
-
----
-
-## documentation websites
-
-Each package has its own live documentation:
-
-- [https://ngx-core.webart.work](ngx-core.webart.work)
-- [https://ngx-ui.webart.work](ngx-ui.webart.work)
-- [https://ngx-translate.webart.work](ngx-translate.webart.work)
-- [https://ngx-http.webart.work](ngx-http.webart.work)
-- [https://ngx-socket.webart.work](ngx-socket.webart.work)
-- [https://ngx-crud.webart.work](ngx-crud.webart.work)
-- [https://ngx-rtc.webart.work](ngx-rtc.webart.work)
-- [https://ngx-datetime.webart.work](ngx-datetime.webart.work)
-- [https://ngx-ace.webart.work](ngx-ace.webart.work)
-- [https://ngx-fabric.webart.work](ngx-fabric.webart.work)
-- [https://ngx-tinymce.webart.work](ngx-tinymce.webart.work)
-
----
-
-## philosophy
-
-- **modular first** â†’ each feature is a package
-- **docs-first development** â†’ every package has a live site
-- **framework-agnostic future** â†’ Angular â†’ React â†’ Vue
-- **plugin architecture** â†’ small, composable pieces
-- **monorepo-friendly** â†’ optimized for NX / large scale apps
-
----
-
-## ngx default project
-
-**ngx-default** is a starter Angular project that includes:
-
-- preconfigured ngx packages
-- SSR (build-time prerender)
-- theming system
-- translation setup
-- scalable architecture
-
-ðŸ‘‰ [https://ngx-default.webart.work](https://ngx-default.webart.work)
-
----
-
-## future direction
-
-- React + Vue adapters generated from docs
-- unified API layer across frameworks
-- AI-assisted code generation from documentation
-- wawjs ecosystem expansion
-
----
-
-## repository goals
-
-- serve as a base for production apps
-- provide reusable architecture patterns
-- standardize frontend development across projects
-- enable fast MVP â†’ scalable product transition
-
----
-
-## author
-
-Web Art Work
-[https://webart.work](https://webart.work)
+MIT, [Web Art Work](https://webart.work)

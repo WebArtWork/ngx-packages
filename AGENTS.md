@@ -1,13 +1,10 @@
-﻿# Repository Guide
+# Repository Guide
 
-This is a multi-project Angular workspace for the `@wawjs/ngx-*` package family. Treat it as a monorepo of publishable Angular libraries plus website/demo applications for those libraries.
+This is a multi-project Angular workspace for the `@wawjs/ngx-*` package family: a monorepo of publishable Angular libraries only. Every change ships through a pull request with a changeset, and merging the Changesets release pull request publishes to npm (see "Pull requests and releases").
 
 ## Project Model
 
-Projects under `projects/` fall into two groups:
-
-- `ngx-*` projects without the `-app` suffix are publishable node module packages.
-- `ngx-*-app` projects are websites, demos, and documentation apps for the matching package.
+Every project under `projects/` is a publishable library, published from `dist/<package>` as `@wawjs/<package>`. The demos and API docs of all packages live in one separate app, `ngx-app` (`../ngx-app`, `https://ngx-app.webart.work`), which installs the published versions. The 14 `*-app` demo projects that used to live here moved there on 2026-12-13.
 
 Current library packages:
 
@@ -24,8 +21,9 @@ Current library packages:
 - `ngx-ace`: Ace editor integration.
 - `ngx-fabric`: Fabric canvas integration.
 - `ngx-tinymce`: TinyMCE integration.
+- `ngx-translate-firebase`: custom translations stored in Firestore, a key selector and an editor page.
 
-When changing a package, also consider its matching `*-app` because those apps are the live examples and integration checks for package consumers.
+When changing a package, also consider its page in `ngx-app`: it is the live example and the integration check for package consumers. Try the change there with the pkg.pr.new preview build of the pull request (see "Pull requests and releases").
 
 ## Package Import Rules
 
@@ -37,8 +35,6 @@ import { StoreService } from '@wawjs/ngx-core';
 ```
 
 Do not import another package through its source path, `dist` path, or local bare alias such as `ngx-ui` from a library source file. Local relative imports are fine only inside the same package.
-
-Application projects may import from local aliases such as `ngx-ui`, `ngx-core`, or `ngx-map` when they are intended to consume source during local development. Libraries should use `@wawjs/ngx-*`.
 
 If a library imports from another `@wawjs/ngx-*` package, update that library's `package.json` with a matching `peerDependencies` entry. Internal WAW package versions should use the current workspace range style, for example:
 
@@ -189,8 +185,8 @@ For translations, register app translations with `provideTranslate(...)` and use
 Use the root scripts:
 
 ```bash
-npm run build        # node scripts/build-libs.mjs
-npm run build:apps
+npm run build        # node scripts/build-libs.mjs: every library, in dependency order
+npm test             # Vitest (ngx-ui specs)
 ```
 
 For focused checks:
@@ -199,51 +195,98 @@ For focused checks:
 npx ng build ngx-ui
 npx ng build ngx-form
 npx ng build ngx-map
-npx ng build ngx-ui-app --configuration development
 npm run test:ui
 ```
 
-A focused `npx ng build <package>` needs its `@wawjs/*` dependencies already built into `dist/` (root `tsconfig.json` paths map `@wawjs/ngx-*` to `dist/`). Build order, per `scripts/build-libs.mjs`: ace, core, datetime, translate, http, ui, crud, socket, rtc, tinymce, form, map, fabric.
+A focused `npx ng build <package>` needs its `@wawjs/*` dependencies already built into `dist/` (root `tsconfig.json` paths map `@wawjs/ngx-*` to `dist/`). Build order, per `scripts/build-libs.mjs`: ace, core, datetime, translate, http, ui, crud, socket, rtc, tinymce, form, translate-firebase, map, fabric.
 
 On Windows, prefer `npm.cmd` / `npx.cmd` when invoking commands directly from PowerShell.
 
 Before finishing package-boundary work, verify:
 
-- Every non-app library import from `@wawjs/ngx-*` has a matching dependency or peer dependency.
+- Every library import from `@wawjs/ngx-*` has a matching dependency or peer dependency.
 - Newly moved symbols are exported from the owning package's `public-api.ts`.
 - The owning package's `README.md` and `AI.md` describe any changed setup, public APIs, examples, dependencies, or agent guidance.
-- Matching `*-app` examples still import from the correct package.
 - `npm run build` passes when package boundaries changed.
-- If app-facing behavior changed, build the matching `*-app`.
+- If app-facing behavior changed, check the package's page in `ngx-app` with the preview build.
 
-## Publishing Scripts
+## Versions follow Angular
 
-The publish flow is controlled by `scripts/publish.mjs`. It builds libraries, publishes `dist/<package>`, and bumps versions unless `--dry-run` or `--no-bump` is used.
+The major version of every package is the Angular major it supports (owner decision, 2026-12-13).
 
-Publish scripts are developer-only, including `npm run publish:dry-run` (it builds the libraries and runs `npm publish --dry-run`). Agents never run them, and never bump versions or publish unless the developer explicitly asks (workspace root `AGENTS.md`, Release Discipline).
+- Every package continued from `22.0.17` (the last shared release). From then on each package has its own
+  `minor` and `patch` numbers; packages only share the major.
+- When Angular releases a new major (for example 23), every package is updated to support it and released as
+  `<major>.0.0` together: one changeset with `major` for all packages, plus a `BREAKING.md` section per package.
+- Between Angular majors, changesets use only `minor` (features) and `patch` (fixes). A breaking change to a
+  package API waits for the next Angular major, or is made backward compatible (deprecate first).
+- Internal peers are lower bounds (`"@wawjs/ngx-core": ">=22.0.17"`). A package raises its lower bound only
+  when it needs a newer feature. While a new version stays in range, its peer dependents are not bumped
+  (Changesets 3 behavior, made explicit with `onlyUpdatePeerDependentsWhenOutOfRange` in
+  `.changeset/config.json`; checked with `npx changeset status --verbose`: a patch or minor to `ngx-core`
+  bumps only `ngx-core`).
 
-When adding a new package, update:
+## Pull requests and releases (agents open them)
 
-- `angular.json`
-- root `package.json` scripts if it has an app
+Follow `CONTRIBUTING.md`; this is the checklist for agents. The owner reviews and merges; agents never merge a
+pull request, never merge the release pull request and never tag or publish by hand.
+
+1. `git switch master && git pull`, then `git switch -c <type>/<package>-<topic>` (`fix/`, `feat/`, `docs/`,
+   `chore/`).
+2. Make the change with its tests and docs (`README.md`, `AI.md`). Run `npm run build` and `npm test`.
+3. Write the changeset by hand as `.changeset/<package>-<topic>.md` (the interactive `npm run changeset` needs a
+   terminal), one entry per changed package:
+
+   ```md
+   ---
+   '@wawjs/ngx-ui': patch
+   ---
+
+   `ThemeService.setMode()` now saves the mode when storage is blocked.
+   ```
+
+   `patch` for fixes, `minor` for new inputs, components, services or options; `major` only for the Angular
+   major upgrade of all packages. The text is the changelog entry for app developers: what changes for them and
+   what they must do, in one or two sentences. A change to only `README.md` or `AI.md` of a package is a
+   `patch` (owner decision 2026-12-13: they ship in the package, so npm shows the new docs). Root-only changes
+   (CI, scripts, root docs) need no changeset; package changes that ship nothing get an empty one
+   (`npx changeset --empty`).
+4. Commit in conventional style (`fix(ui): ...`), plain message, then push the branch.
+5. Open the pull request with `gh pr create --base master` and a body that follows
+   `.github/PULL_REQUEST_TEMPLATE.md`. Repeat the changeset text in "What changes for apps".
+6. Watch CI and fix failures on the branch. The Changeset job fails when published package files changed without
+   a changeset. The Preview job publishes pkg.pr.new builds; install one in `ngx-app` to check the change and say
+   so in the pull request (never commit a preview URL).
+7. After the owner merges, the Release workflow opens or updates "chore(release): publish". Check its version
+   bumps and `CHANGELOG.md` entries and tell the owner; merging it releases.
+
+How a release works: `.github/workflows/release.yml` runs `changesets/action` with `scripts/release.mjs` as the
+publish script. It builds every library, publishes each `dist/<package>` whose version is not on npm yet with
+`npm publish --provenance` (trusted publishing over OIDC, no npm token in the repository), creates the tag
+`@wawjs/<package>@<version>` and writes it to `CHANGESETS_OUTPUT`; the action pushes the tags and creates a GitHub
+release per package from its `CHANGELOG.md`. `node scripts/release.mjs --dry-run` shows what would be published.
+A new package's first version is published by hand by the owner (npm allows trusted publishing only on an
+existing package), then its trusted publisher is set to this repository and `release.yml`.
+
+## Checks before a commit
+
+`npm run build` and `npm test` pass, and a changeset is added for every package whose shipped files changed
+(`src/`, `public-api.ts`, `package.json`, `README.md`, `AI.md`, shipped CSS). Husky runs Prettier on staged
+code files. Never commit `node_modules`, `dist`, `.angular` or `.claude/settings.local.json`.
+`package-lock.json` is committed (`npm ci` in CI and in the release workflow needs it).
+
+## Adding a package
+
+Update:
+
+- `angular.json` (with `CHANGELOG.md` and the package docs in the library `assets`)
+- root `package.json` `workspaces`
 - root `tsconfig.json` paths
-- `scripts/build-libs.mjs`
-- `scripts/build-apps.mjs` if it has a website app
-- `scripts/publish.mjs`
-- package `public-api.ts`
-- package `package.json`
-- package `README.md`
-- package `AI.md`
-- the `assets` list of the library `build` target in `angular.json` if new publishable documentation files are added
-- matching `*-app` demo/docs project
-
-## Working With Apps
-
-`*-app` projects are websites for the packages. They should demonstrate real package usage, not contain duplicate implementations of package features.
-
-When an app needs behavior that belongs in a library, prefer adding it to the library and consuming it from the app. Keep demos realistic enough to catch integration problems.
-
-Apps can compose multiple packages. For example, a map demo may use `ngx-map` plus `ngx-ui` theme providers; a form demo may use `ngx-form`, `ngx-ui`, `ngx-crud`, and `ngx-http`.
+- `scripts/build-libs.mjs` (the release script publishes in the same order)
+- package `public-api.ts`, `package.json` (`repository` with `directory`), `README.md`, `AI.md`, `CHANGELOG.md`,
+  `BREAKING.md`
+- the table in the root `README.md`
+- a page in `ngx-app`
 
 ## Change Discipline
 
@@ -257,7 +300,7 @@ When changing package APIs:
 - Export new public symbols deliberately.
 - Update the package `README.md` with current install/import/setup examples and consumer-facing usage notes.
 - Update the package `AI.md` with current coding-agent guidance, package boundaries, SSR notes, and preferred APIs.
-- Update demos/docs in the matching app.
+- Update the package's page in `ngx-app` after the release (a pull request there).
 - Update peer dependencies.
 - Run focused builds first, then `npm run build` when boundaries changed.
 
