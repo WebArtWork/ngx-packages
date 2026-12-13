@@ -6,7 +6,11 @@
 	},
 	"description": "Angular date and time helpers package from Web Art Work.",
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-datetime",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-datetime"
+	},
 	"funding": [
 		{
 			"type": "website",
@@ -48,5 +52,6 @@
 		"timezone",
 		"calendar",
 		"datepipe"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/datetime"
 }

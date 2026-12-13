@@ -1,5 +1,9 @@
 # Changelog
 
+> **Closed after 22.0.17 (2026-12-13).** From now on every package is released on its own through the
+> Changesets release pull request, and its changes are in `projects/<package>/CHANGELOG.md` and in the
+> GitHub release of each version. This file keeps the history of the shared releases up to 22.0.17.
+
 All notable changes to the `@wawjs` package family are documented here.
 
 Versions follow the Angular major version cycle. Patch releases, such as `22.0.1`, track changes within a major release.

@@ -1,0 +1,73 @@
+# Contributing
+
+## Local setup
+
+1. Fork and clone the repository.
+2. Install the dependencies (Node.js 24):
+
+   ```shell
+   npm install
+   ```
+
+## Scripts
+
+Run them from the repository root.
+
+- `npm run build`: build every library in dependency order into `dist/<package>` (`scripts/build-libs.mjs`).
+  A single library builds with `npx ng build <package>` once the packages it imports are in `dist/`.
+- `npm test`: the unit tests (Vitest with jsdom and axe-core; today only `ngx-ui` has specs).
+- `npm run changeset`: add a changeset interactively.
+
+## From pull request to release
+
+Every change reaches npm the same way. Apps that use a package then find each change in the package's
+`CHANGELOG.md` and in its GitHub release, with a link to the pull request that made it.
+
+1. **Branch** from `master` (`fix/<package>-<topic>`, `feat/<package>-<topic>`).
+2. **Change and test.** `npm run build`, `npm test`. Check the change in
+   [ngx-app](https://github.com/WebArtWork/ngx-app) with the preview build (step 5) when apps can see it.
+3. **Add a changeset:** `npm run changeset`, pick the packages and the bump, write the summary (see below), and
+   commit the file in `.changeset/` with the change. A pull request that releases nothing but touches package
+   files gets `npx changeset --empty`. `README.md` and `AI.md` ship inside the package, so a change to them
+   releases a patch.
+4. **Open the pull request** and fill in the template: what changes for apps, packages, migration, testing. The
+   title is a conventional commit (`fix(ui): ...`).
+5. **CI** builds every library, runs the tests, checks that a changeset is there and shows it in the run summary.
+   pkg.pr.new publishes preview packages an app can install before the release.
+6. **Review and merge** (squash). The changesets wait on `master`.
+7. **Release pull request.** The Release workflow opens or updates "chore(release): publish". It bumps the
+   versions and writes each package's `CHANGELOG.md`, every entry with its pull request link and author.
+8. **Release.** Merging the release pull request publishes the packages to npm from `dist/<package>` (trusted
+   publishing, with provenance), tags them (`@wawjs/ngx-ui@22.1.0`) and creates a GitHub release per package.
+
+### Writing the summary
+
+The summary is the changelog entry app developers read:
+
+- Say what changes for the app in one or two sentences: `` `ThemeService.setMode()` now saves the mode when
+  storage is blocked. ``
+- Name inputs, outputs, services and providers in backticks, and say what apps must do, if anything.
+- Leave out internal details (private members, refactors) unless they matter to apps.
+
+The changelog adds the pull request link and the author by itself.
+
+## Versions
+
+The major version of every package is the Angular major it supports: `22.x.y` for Angular 22. When Angular
+releases a new major, all packages are updated and released together as that major (`23.0.0` for Angular 23),
+with the changes described in each package's `BREAKING.md`. Between Angular majors there are no breaking
+releases; `major` changesets are used only for the Angular upgrade. `minor` and `patch` numbers are per
+package.
+
+Packages that use each other declare it in `peerDependencies` with a lower bound (`>=22.0.17`). A release of
+one package does not bump the packages that peer on it while its version stays in their range. A package raises
+its lower bound only when it needs a newer feature of the other package.
+
+## Publishing
+
+Only the release pull request publishes (`scripts/release.mjs`, run by `.github/workflows/release.yml`). The
+`assets` list of each library in `angular.json` decides which extra files ship in `dist/<package>`
+(`README.md` is copied by the builder); update it when you add a file that apps should get.
+
+A new package's first version is published by hand (npm only allows trusted publishing on a package that
+exists). Its trusted publisher is then set to this repository and `release.yml`.

@@ -6,7 +6,11 @@
 	},
 	"description": "Angular map, address, and geocoding components from Web Art Work.",
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-map",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-map"
+	},
 	"funding": [
 		{
 			"type": "website",
@@ -49,5 +53,6 @@
 		"address",
 		"waw",
 		"web-art-work"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/map"
 }

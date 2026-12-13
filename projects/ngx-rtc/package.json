@@ -6,7 +6,11 @@
 	},
 	"description": "Angular WebRTC helper package from Web Art Work.",
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-rtc",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-rtc"
+	},
 	"funding": [
 		{
 			"type": "website",
@@ -44,5 +48,6 @@
 		"media-stream",
 		"realtime",
 		"peer-connection"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/rtc"
 }

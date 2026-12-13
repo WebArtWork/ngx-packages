@@ -6,7 +6,11 @@
 	},
 	"description": "Angular Socket.IO integration package from Web Art Work.",
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-socket",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-socket"
+	},
 	"funding": [
 		{
 			"type": "website",
@@ -42,5 +46,6 @@
 		"socket",
 		"socket.io",
 		"realtime"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/socket"
 }
