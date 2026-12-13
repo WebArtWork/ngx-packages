@@ -28,6 +28,7 @@
 			"@wawjs/ngx-map": ["dist/ngx-map"],
 			"@wawjs/ngx-translate": ["dist/ngx-translate"],
 			"@wawjs/ngx-translate-firebase": ["dist/ngx-translate-firebase"],
+			"@wawjs/ngx-feedback": ["dist/ngx-feedback"],
 			"@wawjs/ngx-ui": ["dist/ngx-ui"],
 		}
 	},

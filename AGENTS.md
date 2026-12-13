@@ -22,6 +22,7 @@ Current library packages:
 - `ngx-fabric`: Fabric canvas integration.
 - `ngx-tinymce`: TinyMCE integration.
 - `ngx-translate-firebase`: custom translations stored in Firestore, a key selector and an editor page.
+- `ngx-feedback`: a hotkey panel on every page with the page explanation and feedback chats in Firestore (webart-work by default, or the app's own Firebase project with the shipped `firestore.rules`).
 
 When changing a package, also consider its page in `ngx-app`: it is the live example and the integration check for package consumers. Try the change there with the pkg.pr.new preview build of the pull request (see "Pull requests and releases").
 
@@ -157,7 +158,7 @@ An accessibility pass (WCAG 2.2 AA / EN 301 549 / WAI-ARIA APG) is applied acros
 - Every interactive element needs a real accessible name (visible text, `aria-label`, or `aria-labelledby`) — an icon-only button is not enough on its own.
 - Keyboard support is not optional: no control should be operable by pointer/mouse only. Escape must close overlays/popovers/menus without trapping focus; focus must move into a dialog/menu/popover on open and back to the triggering element on close.
 - `@angular/cdk` is a peer dependency of `ngx-ui` (`@angular/cdk/a11y`'s `FocusTrapFactory` backs `ModalComponent`'s focus trap). `@angular/aria` is installed in the workspace but not used or declared by `ngx-ui`; if a component adopts it, add it to `ngx-ui` `peerDependencies`.
-- `ngx-ui` is the only package with tests (9 specs): a Vitest-based unit-test setup (`npm run test:ui`, or `ng test ngx-ui`) with `axe-core` wired in via `projects/ngx-ui/src/testing/axe.ts`'s `expectNoA11yViolations()` helper, plus a `projects/ngx-ui/src/testing/setup.ts` for jsdom environment gaps (`matchMedia`, `scrollIntoView`). Add a `.spec.ts` next to any interactive component you add or touch, covering at minimum: accessible name, relevant ARIA state, and keyboard operability — see `burger.component.spec.ts`, `modal.component.spec.ts`, `tabs.component.spec.ts`, and `select.component.spec.ts` for the established shape.
+- `ngx-ui` and `ngx-feedback` are the packages with tests. `ngx-feedback` runs with `npm run test:feedback` against a fake in-memory Firestore (`feedback.component.spec.ts`). `ngx-ui` has 9 specs: a Vitest-based unit-test setup (`npm run test:ui`, or `ng test ngx-ui`) with `axe-core` wired in via `projects/ngx-ui/src/testing/axe.ts`'s `expectNoA11yViolations()` helper, plus a `projects/ngx-ui/src/testing/setup.ts` for jsdom environment gaps (`matchMedia`, `scrollIntoView`). Add a `.spec.ts` next to any interactive component you add or touch, covering at minimum: accessible name, relevant ARIA state, and keyboard operability — see `burger.component.spec.ts`, `modal.component.spec.ts`, `tabs.component.spec.ts`, and `select.component.spec.ts` for the established shape.
 - Do not claim that using `ngx-ui`/`ngx-datetime` makes a consuming application legally accessibility-compliant on its own — compliance also depends on the app's own content, structure, and usage.
 
 ## Configuration And Providers
@@ -186,7 +187,7 @@ Use the root scripts:
 
 ```bash
 npm run build        # node scripts/build-libs.mjs: every library, in dependency order
-npm test             # Vitest (ngx-ui specs)
+npm test             # Vitest (ngx-ui and ngx-feedback specs)
 ```
 
 For focused checks:
@@ -198,7 +199,7 @@ npx ng build ngx-map
 npm run test:ui
 ```
 
-A focused `npx ng build <package>` needs its `@wawjs/*` dependencies already built into `dist/` (root `tsconfig.json` paths map `@wawjs/ngx-*` to `dist/`). Build order, per `scripts/build-libs.mjs`: ace, core, datetime, translate, http, ui, crud, socket, rtc, tinymce, form, translate-firebase, map, fabric.
+A focused `npx ng build <package>` needs its `@wawjs/*` dependencies already built into `dist/` (root `tsconfig.json` paths map `@wawjs/ngx-*` to `dist/`). Build order, per `scripts/build-libs.mjs`: ace, core, datetime, translate, http, ui, crud, socket, rtc, tinymce, form, translate-firebase, feedback, map, fabric.
 
 On Windows, prefer `npm.cmd` / `npx.cmd` when invoking commands directly from PowerShell.
 
