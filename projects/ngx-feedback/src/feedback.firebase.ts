@@ -31,6 +31,12 @@ export interface FeedbackFirebaseModules {
 	};
 }
 
+interface FeedbackAuthUser {
+	uid: string;
+	displayName?: string | null;
+	getIdToken: () => Promise<string>;
+}
+
 /** Loads the Firebase SDK on first use, so apps that never open the panel do not download it. */
 export async function loadFeedbackFirebase(): Promise<FeedbackFirebaseModules> {
 	const [app, firestore, auth] = await Promise.all([
@@ -50,7 +56,11 @@ export function createFeedbackFirebase(
 	options: FeedbackFirebaseOptions,
 	appName = FEEDBACK_FIREBASE_APP,
 	load: () => Promise<FeedbackFirebaseModules> = loadFeedbackFirebase,
-): { firestore: () => Promise<NgxFeedbackFirestore>; user: () => Promise<FeedbackUser> } {
+): {
+	firestore: () => Promise<NgxFeedbackFirestore>;
+	user: () => Promise<FeedbackUser>;
+	token: () => Promise<string>;
+} {
 	let ready: Promise<{ modules: FeedbackFirebaseModules; app: any }> | undefined;
 	const init = () =>
 		(ready ??= load().then(modules => ({
@@ -59,6 +69,18 @@ export function createFeedbackFirebase(
 				? modules.app.getApp(appName)
 				: modules.app.initializeApp(options, appName),
 		})));
+
+	const signedIn = async () => {
+		const { modules, app } = await init();
+		const auth = modules.auth.getAuth(app);
+
+		await auth.authStateReady?.();
+
+		return (
+			(auth.currentUser as FeedbackAuthUser | null) ??
+			((await modules.auth.signInAnonymously(auth)).user as FeedbackAuthUser)
+		);
+	};
 
 	return {
 		firestore: async () => {
@@ -76,16 +98,11 @@ export function createFeedbackFirebase(
 			};
 		},
 		user: async () => {
-			const { modules, app } = await init();
-			const auth = modules.auth.getAuth(app);
+			const user = await signedIn();
 
-			await auth.authStateReady?.();
-
-			const current = auth.currentUser as { uid: string; displayName?: string | null } | null;
-
-			if (current) return { id: current.uid, name: current.displayName ?? undefined };
-
-			return { id: (await modules.auth.signInAnonymously(auth)).user.uid };
+			return { id: user.uid, name: user.displayName || undefined };
 		},
+		/** A Firebase ID token of the signed-in user, for the it.webart.work upload API. */
+		token: async () => (await signedIn()).getIdToken(),
 	};
 }

@@ -1,7 +1,33 @@
 import { DOCUMENT, DatePipe } from '@angular/common';
-import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { FeedbackKind } from './feedback.interface';
+import {
+	Component,
+	DestroyRef,
+	ElementRef,
+	computed,
+	effect,
+	inject,
+	signal,
+	viewChild,
+} from '@angular/core';
+import { FeedbackPickerComponent } from './feedback-picker.component';
+import { FeedbackRect, captureArea, feedbackArea } from './feedback.capture';
+import {
+	FEEDBACK_FILE_TYPES,
+	FEEDBACK_MAX_FILES,
+	FEEDBACK_MAX_FILE_SIZE,
+	FeedbackArea,
+	FeedbackKind,
+} from './feedback.interface';
 import { FeedbackService } from './feedback.service';
+
+/** A file in the composer, with a preview URL for images. */
+interface ComposerFile {
+	id: number;
+	file: Blob;
+	name: string;
+	preview: string | null;
+	area?: FeedbackArea;
+}
 
 /**
  * The feedback panel. Place `<ngx-feedback />` once in the root component; it shows nothing until the panel is
@@ -9,10 +35,16 @@ import { FeedbackService } from './feedback.service';
  */
 @Component({
 	selector: 'ngx-feedback',
-	imports: [DatePipe],
+	imports: [DatePipe, FeedbackPickerComponent],
 	host: { '(document:keydown.escape)': '_onEscape()' },
 	template: `
-		@if (feedbackService.isOpen()) {
+		@if (picking()) {
+			<ngx-feedback-picker
+				[texts]="texts"
+				(picked)="_capture($event)"
+				(cancelled)="picking.set(false)"
+			/>
+		} @else if (feedbackService.isOpen()) {
 			<section
 				#panel
 				class="ngx-feedback"
@@ -22,17 +54,19 @@ import { FeedbackService } from './feedback.service';
 			>
 				<header class="ngx-feedback__header">
 					@if (feedbackService.session(); as session) {
-						<button
-							type="button"
-							class="ngx-feedback__icon"
-							[attr.aria-label]="texts.back"
-							(click)="feedbackService.select(null)"
-						>
-							<span aria-hidden="true">&#8592;</span>
-						</button>
-						<h2 id="ngx-feedback-title" class="ngx-feedback__title">
-							{{ session.title }}
-						</h2>
+						<div class="ngx-feedback__heading">
+							<button
+								type="button"
+								class="ngx-feedback__crumb"
+								[attr.aria-label]="texts.back"
+								(click)="feedbackService.select(null)"
+							>
+								{{ feedbackService.page()?.title || texts.title }}
+							</button>
+							<h2 id="ngx-feedback-title" class="ngx-feedback__title">
+								{{ session.title }}
+							</h2>
+						</div>
 					} @else {
 						<h2 id="ngx-feedback-title" class="ngx-feedback__title">
 							{{ feedbackService.page()?.title || texts.title }}
@@ -53,7 +87,7 @@ import { FeedbackService } from './feedback.service';
 				}
 
 				@if (feedbackService.session(); as session) {
-					<ol class="ngx-feedback__messages" aria-live="polite">
+					<ol #messageList class="ngx-feedback__messages" aria-live="polite">
 						@for (message of feedbackService.messages(); track message.id) {
 							<li
 								class="ngx-feedback__message"
@@ -73,41 +107,155 @@ import { FeedbackService } from './feedback.service';
 										<span class="ngx-feedback__used">{{ texts.used }}</span>
 									}
 								</p>
-								<p class="ngx-feedback__text">{{ message.text }}</p>
+								@if (message.text) {
+									<p class="ngx-feedback__text">{{ message.text }}</p>
+								}
+								@if (message.attachments?.length) {
+									<ul class="ngx-feedback__files">
+										@for (file of message.attachments; track file.url) {
+											<li>
+												<a
+													class="ngx-feedback__file"
+													[href]="file.url"
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													@if (file.mime.startsWith('image/')) {
+														<img
+															[src]="file.url"
+															[alt]="
+																file.area
+																	? texts.screenshot
+																	: file.name
+															"
+															loading="lazy"
+														/>
+													} @else {
+														<span>{{ file.name }}</span>
+													}
+												</a>
+											</li>
+										}
+									</ul>
+								}
 							</li>
 						} @empty {
 							<li class="ngx-feedback__empty">{{ texts.noMessages }}</li>
 						}
 					</ol>
 
-					<form class="ngx-feedback__form" (submit)="send($event)">
+					<form class="ngx-feedback__composer" (submit)="send($event)">
 						@if (!feedbackService.userName()) {
-							<label class="ngx-feedback__label" for="ngx-feedback-name">{{
-								texts.yourName
-							}}</label>
 							<input
-								id="ngx-feedback-name"
-								class="ngx-feedback__input"
+								class="ngx-feedback__field ngx-feedback__name"
 								autocomplete="name"
 								maxlength="60"
+								[attr.aria-label]="texts.yourName"
+								[placeholder]="texts.yourName"
 								[value]="name()"
 								(input)="name.set(_value($event))"
 							/>
 						}
-						<label class="ngx-feedback__label" for="ngx-feedback-message">{{
-							texts.message
-						}}</label>
-						<textarea
-							id="ngx-feedback-message"
-							class="ngx-feedback__input"
-							rows="3"
-							maxlength="2000"
-							[value]="message()"
-							(input)="message.set(_value($event))"
-						></textarea>
-						<button type="submit" class="ngx-feedback__button" [disabled]="!canSend()">
-							{{ texts.send }}
-						</button>
+						@if (files().length || capturing()) {
+							<ul class="ngx-feedback__drafts">
+								@for (file of files(); track file.id) {
+									<li class="ngx-feedback__draft">
+										@if (file.preview) {
+											<img [src]="file.preview" [alt]="file.name" />
+										} @else {
+											<span class="ngx-feedback__draft-name">{{
+												file.name
+											}}</span>
+										}
+										<button
+											type="button"
+											class="ngx-feedback__remove"
+											[attr.aria-label]="
+												texts.removeAttachment + ': ' + file.name
+											"
+											(click)="_remove(file.id)"
+										>
+											<svg viewBox="0 0 24 24" aria-hidden="true">
+												<path d="M6 6l12 12M18 6L6 18" />
+											</svg>
+										</button>
+									</li>
+								}
+								@if (capturing()) {
+									<li
+										class="ngx-feedback__draft ngx-feedback__draft--busy"
+										role="status"
+									>
+										{{ texts.capturing }}
+									</li>
+								}
+							</ul>
+						}
+						<div class="ngx-feedback__bar">
+							@if (feedbackService.canUpload) {
+								<button
+									type="button"
+									class="ngx-feedback__tool"
+									[attr.aria-label]="texts.attachFile"
+									[attr.title]="texts.attachFile"
+									[disabled]="isFull()"
+									(click)="fileInput.click()"
+								>
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path
+											d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"
+										/>
+									</svg>
+								</button>
+								<input
+									#fileInput
+									type="file"
+									class="ngx-feedback__hidden"
+									multiple
+									tabindex="-1"
+									aria-hidden="true"
+									[accept]="fileTypes"
+									(change)="_attach($event)"
+								/>
+								<button
+									type="button"
+									class="ngx-feedback__tool"
+									[attr.aria-label]="texts.selectArea"
+									[attr.title]="texts.selectArea"
+									[disabled]="isFull() || capturing()"
+									(click)="picking.set(true)"
+								>
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path
+											d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"
+										/>
+										<rect x="8" y="8" width="8" height="8" rx="1" />
+									</svg>
+								</button>
+							}
+							<textarea
+								#messageInput
+								class="ngx-feedback__message-input"
+								rows="1"
+								maxlength="2000"
+								[attr.aria-label]="texts.message"
+								[placeholder]="texts.messagePlaceholder"
+								[value]="message()"
+								(input)="_typed($event)"
+								(keydown.enter)="_enter($event)"
+							></textarea>
+							<button
+								type="submit"
+								class="ngx-feedback__send"
+								[attr.aria-label]="sending() ? texts.sending : texts.send"
+								[attr.title]="texts.send"
+								[disabled]="!canSend()"
+							>
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M4 12l16-8-6 16-2.5-6.5L4 12z" />
+								</svg>
+							</button>
+						</div>
 					</form>
 				} @else {
 					@if (feedbackService.page()?.info; as info) {
@@ -161,33 +309,37 @@ import { FeedbackService } from './feedback.service';
 						}
 					</ul>
 
-					<form class="ngx-feedback__form" (submit)="start($event)">
+					<form class="ngx-feedback__composer" (submit)="start($event)">
 						@if (!feedbackService.userName()) {
-							<label class="ngx-feedback__label" for="ngx-feedback-name">{{
-								texts.yourName
-							}}</label>
 							<input
-								id="ngx-feedback-name"
-								class="ngx-feedback__input"
+								class="ngx-feedback__field ngx-feedback__name"
 								autocomplete="name"
 								maxlength="60"
+								[attr.aria-label]="texts.yourName"
+								[placeholder]="texts.yourName"
 								[value]="name()"
 								(input)="name.set(_value($event))"
 							/>
 						}
-						<label class="ngx-feedback__label" for="ngx-feedback-topic">{{
-							tab() === 'idea' ? texts.newIdea : texts.newSession
-						}}</label>
-						<input
-							id="ngx-feedback-topic"
-							class="ngx-feedback__input"
-							maxlength="120"
-							[value]="topic()"
-							(input)="topic.set(_value($event))"
-						/>
-						<button type="submit" class="ngx-feedback__button" [disabled]="!canStart()">
-							{{ texts.start }}
-						</button>
+						<div class="ngx-feedback__bar">
+							<input
+								class="ngx-feedback__message-input"
+								maxlength="120"
+								[attr.aria-label]="
+									tab() === 'idea' ? texts.newIdea : texts.newSession
+								"
+								[placeholder]="tab() === 'idea' ? texts.newIdea : texts.newSession"
+								[value]="topic()"
+								(input)="topic.set(_value($event))"
+							/>
+							<button
+								type="submit"
+								class="ngx-feedback__start"
+								[disabled]="!canStart()"
+							>
+								{{ texts.start }}
+							</button>
+						</div>
 					</form>
 				}
 			</section>
@@ -216,8 +368,7 @@ import { FeedbackService } from './feedback.service';
 			}
 		}
 		.ngx-feedback:focus-visible,
-		.ngx-feedback button:focus-visible,
-		.ngx-feedback__input:focus-visible {
+		.ngx-feedback button:focus-visible {
 			outline: var(--focus-ring, 2px solid var(--c-primary, #2563eb));
 			outline-offset: 2px;
 		}
@@ -234,7 +385,6 @@ import { FeedbackService } from './feedback.service';
 		}
 		.ngx-feedback__icon,
 		.ngx-feedback__tab,
-		.ngx-feedback__button,
 		.ngx-feedback__session {
 			min-height: 44px;
 			border-radius: var(--radius-md, 8px);
@@ -319,31 +469,214 @@ import { FeedbackService } from './feedback.service';
 		.ngx-feedback__used {
 			font-weight: 600;
 		}
-		.ngx-feedback__form {
+		.ngx-feedback__heading {
+			flex: 1;
+			min-width: 0;
+		}
+		.ngx-feedback__heading .ngx-feedback__title {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.ngx-feedback__crumb {
+			display: block;
+			max-width: 100%;
+			min-height: 24px;
+			padding: 0;
+			border: 0;
+			background: none;
+			color: var(--c-primary, #2563eb);
+			font: inherit;
+			font-size: 0.8125rem;
+			text-align: left;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			cursor: pointer;
+		}
+		.ngx-feedback__crumb:hover {
+			text-decoration: underline;
+		}
+		.ngx-feedback__composer {
 			display: flex;
 			flex-direction: column;
-			gap: 6px;
-		}
-		.ngx-feedback__label {
-			font-size: 0.875rem;
-		}
-		.ngx-feedback__input {
-			padding: 10px 12px;
-			border: 1px solid var(--c-border, #d1d5db);
-			border-radius: var(--radius-md, 8px);
+			gap: 8px;
+			margin: 0 -16px calc(-12px - env(safe-area-inset-bottom));
+			padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+			border-top: 1px solid var(--c-border, #e5e7eb);
 			background: var(--c-bg-primary, #fff);
+		}
+		.ngx-feedback__bar {
+			display: flex;
+			align-items: flex-end;
+			gap: 4px;
+		}
+		.ngx-feedback__field,
+		.ngx-feedback__message-input {
+			min-height: 40px;
+			padding: 9px 12px;
+			border: 1px solid var(--c-border, #d1d5db);
+			border-radius: 20px;
+			background: var(--c-bg-secondary, #f3f4f6);
 			color: inherit;
 			font: inherit;
-			resize: vertical;
+			line-height: 20px;
+			box-sizing: border-box;
 		}
-		.ngx-feedback__button {
+		.ngx-feedback__message-input {
+			flex: 1;
+			min-width: 0;
+			max-height: 160px;
+			resize: none;
+			overflow-y: auto;
+		}
+		.ngx-feedback__field:focus-visible,
+		.ngx-feedback__message-input:focus-visible {
+			outline: none;
+			border-color: var(--c-primary, #2563eb);
+		}
+		.ngx-feedback__tool,
+		.ngx-feedback__send,
+		.ngx-feedback__remove {
+			display: inline-grid;
+			place-items: center;
+			flex: none;
+			padding: 0;
 			border: 0;
+			border-radius: 50%;
+			cursor: pointer;
+		}
+		.ngx-feedback__tool,
+		.ngx-feedback__send {
+			width: 40px;
+			height: 40px;
+		}
+		.ngx-feedback__tool {
+			background: transparent;
+			color: var(--c-text-muted, #6b7280);
+		}
+		.ngx-feedback__tool:hover:not(:disabled) {
+			background: var(--c-bg-secondary, #f3f4f6);
+			color: var(--c-text, #1f2937);
+		}
+		.ngx-feedback__send {
 			background: var(--c-primary, #2563eb);
 			color: var(--c-on-primary, #fff);
 		}
-		.ngx-feedback__button:disabled {
-			opacity: 0.6;
+		.ngx-feedback svg {
+			width: 22px;
+			height: 22px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.8;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+		.ngx-feedback__send svg {
+			width: 20px;
+			height: 20px;
+			fill: currentColor;
+			stroke-width: 1.2;
+		}
+		.ngx-feedback__start {
+			flex: none;
+			min-height: 40px;
+			padding: 0 16px;
+			border: 0;
+			border-radius: 20px;
+			background: var(--c-primary, #2563eb);
+			color: var(--c-on-primary, #fff);
+			font: inherit;
+			cursor: pointer;
+		}
+		.ngx-feedback__tool:disabled,
+		.ngx-feedback__send:disabled,
+		.ngx-feedback__start:disabled {
+			opacity: 0.45;
 			cursor: not-allowed;
+		}
+		@media (pointer: coarse) {
+			.ngx-feedback__tool,
+			.ngx-feedback__send {
+				width: 44px;
+				height: 44px;
+			}
+			.ngx-feedback__field,
+			.ngx-feedback__message-input,
+			.ngx-feedback__start {
+				min-height: 44px;
+				border-radius: 22px;
+			}
+		}
+		.ngx-feedback__hidden {
+			display: none;
+		}
+		.ngx-feedback__drafts,
+		.ngx-feedback__files {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		.ngx-feedback__files {
+			margin-top: 6px;
+		}
+		.ngx-feedback__draft {
+			position: relative;
+			display: grid;
+			place-items: center;
+			width: 64px;
+			height: 64px;
+			border: 1px solid var(--c-border, #e5e7eb);
+			border-radius: var(--radius-md, 8px);
+			background: var(--c-bg-secondary, #f3f4f6);
+			overflow: hidden;
+		}
+		.ngx-feedback__draft--busy {
+			width: auto;
+			padding: 0 12px;
+			font-size: 0.8125rem;
+			color: var(--c-text-muted, #6b7280);
+		}
+		.ngx-feedback__draft img,
+		.ngx-feedback__file img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+		.ngx-feedback__draft-name {
+			padding: 4px;
+			font-size: 0.6875rem;
+			overflow-wrap: anywhere;
+		}
+		.ngx-feedback__remove {
+			position: absolute;
+			top: 2px;
+			right: 2px;
+			width: 24px;
+			height: 24px;
+			background: rgb(0 0 0 / 0.6);
+			color: #fff;
+		}
+		.ngx-feedback__remove svg {
+			width: 14px;
+			height: 14px;
+			stroke-width: 2.4;
+		}
+		.ngx-feedback__file {
+			display: block;
+			max-width: 100%;
+			border-radius: var(--radius-md, 8px);
+			overflow: hidden;
+			color: var(--c-primary, #2563eb);
+		}
+		.ngx-feedback__file img {
+			display: block;
+			max-height: 160px;
+			width: auto;
+			max-width: 100%;
 		}
 		.ngx-feedback__error {
 			margin: 0;
@@ -369,12 +702,38 @@ export class FeedbackComponent {
 		Boolean(this.feedbackService.userName() || this.name().trim()),
 	);
 	protected readonly canStart = computed(() => this._hasName() && Boolean(this.topic().trim()));
-	protected readonly canSend = computed(() => this._hasName() && Boolean(this.message().trim()));
+	protected readonly files = signal<ComposerFile[]>([]);
+	protected readonly picking = signal(false);
+	protected readonly capturing = signal(false);
+	protected readonly sending = signal(false);
+	protected readonly isFull = computed(() => this.files().length >= FEEDBACK_MAX_FILES);
+	protected readonly fileTypes = FEEDBACK_FILE_TYPES.join(',');
+	protected readonly canSend = computed(
+		() =>
+			this._hasName() &&
+			!this.sending() &&
+			!this.capturing() &&
+			Boolean(this.message().trim() || this.files().length),
+	);
+	private readonly _messageInput = viewChild<ElementRef<HTMLTextAreaElement>>('messageInput');
+	private readonly _messageList = viewChild<ElementRef<HTMLElement>>('messageList');
+	private _fileId = 0;
 
 	/** The element that had focus before the panel opened, focused again when it closes. */
 	private _returnFocus: HTMLElement | null = null;
 
 	constructor() {
+		inject(DestroyRef).onDestroy(() => this.files().forEach(file => this._revoke(file)));
+
+		// Like a chat: the newest message stays in view.
+		effect(() => {
+			this.feedbackService.messages();
+
+			const list = this._messageList()?.nativeElement;
+
+			if (list) setTimeout(() => (list.scrollTop = list.scrollHeight));
+		});
+
 		effect(() => {
 			const panel = this._panel()?.nativeElement;
 
@@ -408,12 +767,124 @@ export class FeedbackComponent {
 		if (!this.canSend()) return;
 
 		this._saveName();
+		this.sending.set(true);
 
-		if (await this.feedbackService.send(this.message())) this.message.set('');
+		const files = this.files();
+		const sent = await this.feedbackService.send(
+			this.message(),
+			files.map(({ file, name, area }) => ({ file, name, area })),
+		);
+
+		this.sending.set(false);
+
+		if (!sent) return;
+
+		this.message.set('');
+		files.forEach(file => this._revoke(file));
+		this.files.set([]);
+		this._resize();
 	}
 
+	/** Enter sends, Shift+Enter starts a new line. */
+	protected _enter(event: Event): void {
+		const keyboard = event as KeyboardEvent;
+
+		if (keyboard.shiftKey || keyboard.isComposing) return;
+
+		void this.send(event);
+	}
+
+	protected _typed(event: Event): void {
+		this.message.set(this._value(event));
+		this._resize();
+	}
+
+	protected _attach(event: Event): void {
+		const input = event.target as HTMLInputElement;
+		const chosen = [...(input.files ?? [])];
+
+		input.value = '';
+
+		for (const file of chosen) {
+			if (this.isFull()) {
+				this.feedbackService.error.set(this.texts.tooManyFiles);
+				break;
+			}
+
+			if (file.size > FEEDBACK_MAX_FILE_SIZE) {
+				this.feedbackService.error.set(this.texts.fileTooLarge);
+				continue;
+			}
+
+			this._add(file, file.name);
+		}
+	}
+
+	protected async _capture(rect: FeedbackRect): Promise<void> {
+		this.picking.set(false);
+
+		if (rect.width < 1 || rect.height < 1) return;
+
+		const area = feedbackArea(this._document, rect);
+
+		this.capturing.set(true);
+
+		try {
+			const blob = await captureArea(this._document, rect);
+
+			if (blob.size > FEEDBACK_MAX_FILE_SIZE) {
+				this.feedbackService.error.set(this.texts.fileTooLarge);
+			} else {
+				const ext = blob.type === 'image/jpeg' ? 'jpg' : 'png';
+
+				this._add(blob, `screenshot-${Date.now()}.${ext}`, area);
+			}
+		} catch {
+			this.feedbackService.error.set(this.texts.error);
+		} finally {
+			this.capturing.set(false);
+			this._messageInput()?.nativeElement.focus();
+		}
+	}
+
+	protected _remove(id: number): void {
+		const file = this.files().find(item => item.id === id);
+
+		if (file) this._revoke(file);
+
+		this.files.update(files => files.filter(item => item.id !== id));
+	}
+
+	/** Escape leaves the picker, then the chat, then closes the panel. */
 	protected _onEscape(): void {
-		if (this.feedbackService.isOpen()) this.feedbackService.close();
+		if (this.picking()) this.picking.set(false);
+		else if (this.feedbackService.sessionId()) this.feedbackService.select(null);
+		else if (this.feedbackService.isOpen()) this.feedbackService.close();
+	}
+
+	private _add(file: Blob, name: string, area?: FeedbackArea): void {
+		const url = this._document.defaultView?.URL;
+		const preview =
+			file.type.startsWith('image/') && url?.createObjectURL
+				? url.createObjectURL(file)
+				: null;
+
+		this.files.update(files => [...files, { id: ++this._fileId, file, name, preview, area }]);
+	}
+
+	private _revoke(file: ComposerFile): void {
+		if (file.preview) this._document.defaultView?.URL.revokeObjectURL(file.preview);
+	}
+
+	/** The message field grows with its text, up to its max height. */
+	private _resize(): void {
+		const field = this._messageInput()?.nativeElement;
+
+		if (!field) return;
+
+		field.style.height = 'auto';
+
+		if (field.value) field.style.height = `${field.scrollHeight + 2}px`;
 	}
 
 	protected _value(event: Event): string {

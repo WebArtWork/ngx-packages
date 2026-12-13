@@ -10,7 +10,8 @@ People start sessions and write messages; the developer reads them and decides w
 
 1. `npm i @wawjs/ngx-feedback firebase`.
 2. `provideNgxFeedback({ projectId })` in `app.config.ts` and `<ngx-feedback />` once in the root component.
-3. Optional: `visible: () => boolean` (who sees the panel, signals allowed), `hotkey`, `texts` (translations).
+3. Optional: `visible: () => boolean` (who sees the panel, signals allowed), `hotkey`, `texts` (translations),
+   `upload` (own file storage, needed for files with an own Firebase project), `apiUrl`.
 
 The package creates its own named Firebase app (`ngx-feedback`), signs in anonymously and loads the Firebase SDK
 with `import()` on first use. Never wire it to the app's default Firebase app.
@@ -26,6 +27,11 @@ with `import()` on first use. Never wire it to the app's default Firebase app.
   themselves (Firebase console or their own tools). The webart-work MCP does not see it. When you set up an own
   project for a developer, tell them these steps.
 
+Files and screenshots: with the default project they are uploaded to `it.webart.work` `POST /api/feedback/upload`
+(module `server/feedback`, a webart-work ID token, R2 container `ngx-feedback`). A message keeps them in
+`attachments` (`url`, `name`, `mime`, `size`, and `area` with page position, viewport size and CSS selector for a
+screenshot). When you read a session with the MCP, open the attachment URLs to see what the person pointed at.
+
 A session with `kind: 'idea'` (page id `<projectId>_new`) asks for a page that does not exist yet.
 
 ## Rules for changes
@@ -34,8 +40,12 @@ A session with `kind: 'idea'` (page id `<projectId>_new`) asks for a page that d
 - The document fields are listed key by key in three places: `firestore.rules` of this package,
   `webart.work/firestore.rules`, and the MCP tools. Change them together.
 - Messages have no status: only `isUsed`, set by the team.
+- Limits of files (5 per message, 5 MB, the allowed types) live in `FEEDBACK_MAX_FILES`, `FEEDBACK_MAX_FILE_SIZE`,
+  `FEEDBACK_FILE_TYPES`, the rules and `server/feedback/api.js`. Change them together.
+- `modern-screenshot` is a dependency loaded with `import()` in `captureArea()`; keep it out of the startup bundle.
 - Browser-only work (keydown listener, router events, `localStorage`, Firebase, Firestore listeners) stays behind
   the platform check in `FeedbackService`. Listeners run only while the panel is open.
 - `skipLibCheck` is on in this package's tsconfigs because the Firebase 13 types use `Temporal`.
-- Accessibility: the panel is a named `role="dialog"`, Escape closes it, focus moves in on open and back on close,
+- Accessibility: the panel is a named `role="dialog"`, Escape leaves the picker, then the chat, then closes the panel; the chat header is a breadcrumb (page title button
+  back to the list, no arrow button), focus moves in on open and back on close,
   every control has a label, touch targets are at least 44 px. Specs in `src/*.spec.ts` (`npm run test:feedback`).

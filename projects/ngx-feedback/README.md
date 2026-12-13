@@ -7,6 +7,11 @@ Feedback chats on every page of an Angular app. Anyone who uses the app presses 
 - **Sessions of this page**: chats where people discuss what the page should have. Anyone can start one.
 - **New page ideas**: chats about pages that do not exist yet.
 
+The chat works like a messenger: one line that grows as you type (Enter sends, Shift+Enter adds a line), a
+button to attach files, and a button to **point at a part of the page**: drag a rectangle over it, or click an
+element, and the panel adds a screenshot of exactly that part. The screenshot keeps where it was taken (position
+on the page, viewport size and a CSS selector of the element), so the developer sees what a person means.
+
 People deliver feedback; the developer reads it and decides what to build.
 
 ## Install
@@ -79,6 +84,27 @@ Then it is your project, and these steps are **your responsibility as the develo
 
 No indexes are needed: the panel only filters by equality.
 
+## Screenshots and files
+
+Up to 5 files per message, 5 MB each: images, PDF and plain text. The area picker renders the page with
+[`modern-screenshot`](https://github.com/qq15725/modern-screenshot), loaded only when someone takes a screenshot;
+the panel itself is never in it. Enter in the picker takes the whole screen, Escape cancels.
+
+- **Default project:** files go to the it.webart.work API (`POST /api/feedback/upload`), which stores them in
+  Cloudflare R2, container `ngx-feedback`, and returns a public URL saved in the message. Files are public like the
+  messages.
+- **Own Firebase project:** there is no default storage (the API accepts webart-work sign-ins only). Pass `upload`,
+  a function that stores the file and returns its URL, or the attach and screenshot buttons stay hidden:
+
+```ts
+provideNgxFeedback({
+	projectId: 'shop',
+	firebase: environment.feedbackFirebase,
+	upload: async ({ file, name, sessionId }) =>
+		myStorage.save(`feedback/${sessionId}/${name}`, file),
+});
+```
+
 ## Options
 
 | Option              | Default                    | What it does                                                              |
@@ -89,17 +115,23 @@ No indexes are needed: the panel only filters by equality.
 | `hotkey`            | `'alt+shift+f'`            | Opens and closes the panel; `''` turns the hotkey off                     |
 | `visible`           | everyone                   | `() => boolean`: who may see the panel in this app (signals work)         |
 | `texts`             | English                    | Translated texts of the panel (`NgxFeedbackTexts`)                        |
+| `upload`            | it.webart.work API         | Stores a file and returns its URL; `false` turns files off                |
+| `apiUrl`            | `'https://it.webart.work'` | API of the default upload                                                 |
 | `firestore`, `user` | the package's Firebase app | Advanced: your own Firestore helpers or signed-in user                    |
 
 Open the panel from your own button with `inject(FeedbackService).open()`.
 
 ## Data
 
-| Collection               | Fields                                                                                               | Written by                                                             |
-| ------------------------ | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `feedbackPages/{pageId}` | `projectId`, `path`, `title`, `info`, `updatedAt`                                                    | the team                                                               |
-| `feedbackSessions/{id}`  | `projectId`, `pageId`, `path`, `kind` (`page` or `idea`), `title`, `userId`, `userName`, `createdAt` | anyone signed in                                                       |
-| `feedbackMessages/{id}`  | `projectId`, `sessionId`, `pageId`, `userId`, `userName`, `text`, `createdAt`, `isUsed`, `fromTeam`  | anyone signed in; the team sets `isUsed` and writes `fromTeam` replies |
+| Collection               | Fields                                                                                                              | Written by                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `feedbackPages/{pageId}` | `projectId`, `path`, `title`, `info`, `updatedAt`                                                                   | the team                                                               |
+| `feedbackSessions/{id}`  | `projectId`, `pageId`, `path`, `kind` (`page` or `idea`), `title`, `userId`, `userName`, `createdAt`                | anyone signed in                                                       |
+| `feedbackMessages/{id}`  | `projectId`, `sessionId`, `pageId`, `userId`, `userName`, `text`, `createdAt`, `isUsed`, `fromTeam`, `attachments?` | anyone signed in; the team sets `isUsed` and writes `fromTeam` replies |
+
+`attachments` is a list of `{ url, name, mime, size, area? }`; a screenshot's `area` is
+`{ x, y, width, height, viewportWidth, viewportHeight, selector }` in page pixels. `text` may be empty when a
+message has files.
 
 `pageId` is `<projectId>_<path with / as ~>` (`feedbackPageId()`), and `<projectId>_new` for new page ideas.
 Query and hash are not part of the path. Sessions and messages are public: do not ask people for private data.

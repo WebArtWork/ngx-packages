@@ -60,13 +60,17 @@ service cloud.firestore {
     match /feedbackMessages/{messageId} {
       allow read: if true;
       allow create: if isFeedbackTeam() || (request.auth != null
-        && request.resource.data.keys().hasOnly(['projectId', 'sessionId', 'pageId', 'userId', 'userName', 'text', 'createdAt', 'isUsed', 'fromTeam'])
+        && request.resource.data.keys().hasOnly(['projectId', 'sessionId', 'pageId', 'userId', 'userName', 'text', 'createdAt', 'isUsed', 'fromTeam', 'attachments'])
         && request.resource.data.keys().hasAll(['projectId', 'sessionId', 'pageId', 'userId', 'userName', 'text', 'createdAt', 'isUsed', 'fromTeam'])
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.isUsed == false
         && request.resource.data.fromTeam == false
         && request.resource.data.text is string
-        && request.resource.data.text.size() > 0
+        // Up to 5 files (screenshots and attachments); the text may be empty when files are attached.
+        && (!('attachments' in request.resource.data) || (request.resource.data.attachments is list
+          && request.resource.data.attachments.size() > 0
+          && request.resource.data.attachments.size() <= 5))
+        && (request.resource.data.text.size() > 0 || 'attachments' in request.resource.data)
         && request.resource.data.text.size() <= 2000
         && request.resource.data.userName is string
         && request.resource.data.userName.size() <= 60

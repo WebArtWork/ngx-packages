@@ -154,9 +154,9 @@ describe('FeedbackComponent', () => {
 		TestBed.inject(FeedbackService).open();
 		await settle();
 
-		type('#ngx-feedback-name', 'Olena');
-		type('#ngx-feedback-topic', 'Prices are unclear');
-		document.querySelector<HTMLFormElement>('.ngx-feedback__form')!.requestSubmit();
+		type('.ngx-feedback__name', 'Olena');
+		type('.ngx-feedback__message-input', 'Prices are unclear');
+		document.querySelector<HTMLFormElement>('.ngx-feedback__composer')!.requestSubmit();
 		await settle();
 
 		const [[sessionId, session]] = [...firestore.rows('feedbackSessions').entries()];
@@ -173,10 +173,10 @@ describe('FeedbackComponent', () => {
 		expect(document.getElementById('ngx-feedback-title')?.textContent).toContain(
 			'Prices are unclear',
 		);
-		expect(document.querySelector('#ngx-feedback-name')).toBeNull();
+		expect(document.querySelector('.ngx-feedback__name')).toBeNull();
 
-		type('#ngx-feedback-message', 'Show the price with VAT');
-		document.querySelector<HTMLFormElement>('.ngx-feedback__form')!.requestSubmit();
+		type('.ngx-feedback__message-input', 'Show the price with VAT');
+		document.querySelector<HTMLFormElement>('.ngx-feedback__composer')!.requestSubmit();
 		await settle();
 
 		const [message] = [...firestore.rows('feedbackMessages').values()];
@@ -195,6 +195,51 @@ describe('FeedbackComponent', () => {
 			'Show the price with VAT',
 		);
 		expect(localStorage.getItem('ngx-feedback-name')).toBe('Olena');
+	});
+
+	it('shows a breadcrumb instead of a back button, and Escape leaves the chat before closing', async () => {
+		firestore.set('feedbackSessions', 's1', {
+			projectId: 'P1',
+			pageId: 'P1_~',
+			path: '/',
+			kind: 'page',
+			title: 'Colors',
+			userId: 'x',
+			userName: 'A',
+			createdAt: 1,
+		});
+
+		const fixture = TestBed.createComponent(HostComponent);
+		const service = TestBed.inject(FeedbackService);
+
+		document.body.appendChild(fixture.nativeElement);
+		service.open();
+		await settle();
+		service.select('s1');
+		await settle();
+
+		const crumb = document.querySelector<HTMLButtonElement>('.ngx-feedback__crumb')!;
+
+		expect(crumb.textContent).toContain('Feedback');
+		expect(crumb.getAttribute('aria-label')).toBe('Back to sessions');
+		expect(document.querySelector('.ngx-feedback__header')?.textContent).not.toContain('←');
+
+		const results = await axe.run(document.querySelector('[role="dialog"]')!, {
+			rules: { region: { enabled: false } },
+		});
+
+		expect(results.violations.map(violation => violation.id)).toEqual([]);
+
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+		await settle();
+
+		expect(service.sessionId()).toBeNull();
+		expect(service.isOpen()).toBe(true);
+
+		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+		await settle();
+
+		expect(service.isOpen()).toBe(false);
 	});
 
 	it('keeps new page ideas apart from the sessions of the page', async () => {
@@ -226,6 +271,105 @@ describe('FeedbackComponent', () => {
 
 		expect(ideasTab.getAttribute('aria-pressed')).toBe('true');
 		expect(document.querySelector('.ngx-feedback__sessions')?.textContent).toContain('A blog');
+	});
+
+	it('uploads attached files first and saves them with the message', async () => {
+		const uploads: string[] = [];
+
+		TestBed.resetTestingModule();
+		TestBed.configureTestingModule({
+			providers: [
+				provideRouter([]),
+				provideNgxFeedback({
+					projectId: 'P1',
+					firestore: () => firestore.fs,
+					user: () => ({ id: 'u1', name: 'Ira' }),
+					upload: async ({ name, sessionId }) => {
+						uploads.push(`${sessionId}/${name}`);
+
+						return `https://files.test/${name}`;
+					},
+				}),
+			],
+		});
+		firestore.set('feedbackSessions', 's1', {
+			projectId: 'P1',
+			pageId: 'P1_~',
+			path: '/',
+			kind: 'page',
+			title: 'Logo',
+			userId: 'x',
+			userName: 'A',
+			createdAt: 1,
+		});
+		localStorage.setItem('ngx-feedback-name', 'Ira');
+
+		const fixture = TestBed.createComponent(HostComponent);
+		const service = TestBed.inject(FeedbackService);
+
+		document.body.appendChild(fixture.nativeElement);
+		service.open();
+		await settle();
+		service.select('s1');
+		await settle();
+
+		expect(document.querySelector('[aria-label="Attach a file"]')).toBeTruthy();
+		expect(document.querySelector('[aria-label="Select a part of the page"]')).toBeTruthy();
+
+		const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+		const file = new File(['hello'], 'note.txt', { type: 'text/plain' });
+
+		Object.defineProperty(input, 'files', { value: [file], configurable: true });
+		input.dispatchEvent(new Event('change'));
+		await settle();
+
+		expect(document.querySelector('.ngx-feedback__drafts')?.textContent).toContain('note.txt');
+
+		document.querySelector<HTMLFormElement>('.ngx-feedback__composer')!.requestSubmit();
+		await settle();
+
+		const [message] = [...firestore.rows('feedbackMessages').values()];
+
+		expect(uploads).toEqual(['s1/note.txt']);
+		expect(message).toMatchObject({
+			text: '',
+			attachments: [
+				{
+					url: 'https://files.test/note.txt',
+					name: 'note.txt',
+					mime: 'text/plain',
+					size: 5,
+				},
+			],
+		});
+		expect(document.querySelector('.ngx-feedback__drafts')).toBeNull();
+		expect(document.querySelector<HTMLAnchorElement>('.ngx-feedback__file')?.href).toBe(
+			'https://files.test/note.txt',
+		);
+	});
+
+	it('hides the attach and screenshot buttons when the app has no upload', async () => {
+		const fixture = TestBed.createComponent(HostComponent);
+		const service = TestBed.inject(FeedbackService);
+
+		firestore.set('feedbackSessions', 's1', {
+			projectId: 'P1',
+			pageId: 'P1_~',
+			path: '/',
+			kind: 'page',
+			title: 'Logo',
+			userId: 'x',
+			userName: 'A',
+			createdAt: 1,
+		});
+		document.body.appendChild(fixture.nativeElement);
+		service.open();
+		await settle();
+		service.select('s1');
+		await settle();
+
+		expect(service.canUpload).toBe(false);
+		expect(document.querySelector('[aria-label="Attach a file"]')).toBeNull();
 	});
 
 	it('does not open when the app hides it', async () => {
