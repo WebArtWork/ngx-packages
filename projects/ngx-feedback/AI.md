@@ -32,7 +32,9 @@ Files and screenshots: with the default project they are uploaded to `it.webart.
 `attachments` (`url`, `name`, `mime`, `size`, and `area` with page position, viewport size and CSS selector for a
 screenshot). When you read a session with the MCP, open the attachment URLs to see what the person pointed at.
 
-A session with `kind: 'idea'` (page id `<projectId>_new`) asks for a page that does not exist yet.
+A session with `kind: 'idea'` (page id `<projectId>_new`) is about the whole app, for example a page that does not
+exist yet. The panel shows these behind the globe button in the header (`FeedbackService.tab` set to `'idea'`);
+the data name stays `idea`.
 
 ## Rules for changes
 

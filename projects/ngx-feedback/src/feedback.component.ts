@@ -61,7 +61,11 @@ interface ComposerFile {
 								[attr.aria-label]="texts.back"
 								(click)="feedbackService.select(null)"
 							>
-								{{ feedbackService.page()?.title || texts.title }}
+								{{
+									session.kind === 'idea'
+										? texts.wholeApp
+										: feedbackService.page()?.title || texts.title
+								}}
 							</button>
 							<h2 id="ngx-feedback-title" class="ngx-feedback__title">
 								{{ session.title }}
@@ -69,16 +73,38 @@ interface ComposerFile {
 						</div>
 					} @else {
 						<h2 id="ngx-feedback-title" class="ngx-feedback__title">
-							{{ feedbackService.page()?.title || texts.title }}
+							{{
+								tab() === 'idea'
+									? texts.wholeApp
+									: feedbackService.page()?.title || texts.title
+							}}
 						</h2>
+						<button
+							type="button"
+							class="ngx-feedback__icon"
+							[attr.aria-label]="texts.global"
+							[attr.title]="texts.global"
+							[attr.aria-pressed]="tab() === 'idea'"
+							(click)="feedbackService.tab.set(tab() === 'idea' ? 'page' : 'idea')"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<circle cx="12" cy="12" r="9" />
+								<path
+									d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"
+								/>
+							</svg>
+						</button>
 					}
 					<button
 						type="button"
 						class="ngx-feedback__icon"
 						[attr.aria-label]="texts.close"
+						[attr.title]="texts.close"
 						(click)="feedbackService.close()"
 					>
-						<span aria-hidden="true">&#10005;</span>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M6 6l12 12M18 6L6 18" />
+						</svg>
 					</button>
 				</header>
 
@@ -258,28 +284,9 @@ interface ComposerFile {
 						</div>
 					</form>
 				} @else {
-					@if (feedbackService.page()?.info; as info) {
+					@if (tab() === 'page' && feedbackService.page()?.info; as info) {
 						<p class="ngx-feedback__info">{{ info }}</p>
 					}
-
-					<div class="ngx-feedback__tabs">
-						<button
-							type="button"
-							class="ngx-feedback__tab"
-							[attr.aria-pressed]="tab() === 'page'"
-							(click)="feedbackService.tab.set('page')"
-						>
-							{{ texts.thisPage }}
-						</button>
-						<button
-							type="button"
-							class="ngx-feedback__tab"
-							[attr.aria-pressed]="tab() === 'idea'"
-							(click)="feedbackService.tab.set('idea')"
-						>
-							{{ texts.ideas }}
-						</button>
-					</div>
 
 					<ul class="ngx-feedback__sessions">
 						@for (session of list(); track session.id) {
@@ -384,7 +391,6 @@ interface ComposerFile {
 			color: var(--c-text-strong, inherit);
 		}
 		.ngx-feedback__icon,
-		.ngx-feedback__tab,
 		.ngx-feedback__session {
 			min-height: 44px;
 			border-radius: var(--radius-md, 8px);
@@ -392,10 +398,23 @@ interface ComposerFile {
 			cursor: pointer;
 		}
 		.ngx-feedback__icon {
-			min-width: 44px;
+			display: inline-grid;
+			place-items: center;
+			flex: none;
+			width: 44px;
+			padding: 0;
 			border: 0;
+			border-radius: 50%;
 			background: transparent;
-			color: inherit;
+			color: var(--c-text-muted, #6b7280);
+		}
+		.ngx-feedback__icon:hover {
+			background: var(--c-bg-secondary, #f3f4f6);
+			color: var(--c-text, #1f2937);
+		}
+		.ngx-feedback__icon[aria-pressed='true'] {
+			background: var(--c-primary, #2563eb);
+			color: var(--c-on-primary, #fff);
 		}
 		.ngx-feedback__info {
 			margin: 0;
@@ -403,21 +422,6 @@ interface ComposerFile {
 			border-radius: var(--radius-md, 8px);
 			background: var(--c-bg-secondary, #f3f4f6);
 			white-space: pre-line;
-		}
-		.ngx-feedback__tabs {
-			display: flex;
-			gap: 8px;
-		}
-		.ngx-feedback__tab {
-			flex: 1;
-			border: 1px solid var(--c-border, #e5e7eb);
-			background: transparent;
-			color: inherit;
-		}
-		.ngx-feedback__tab[aria-pressed='true'] {
-			background: var(--c-primary, #2563eb);
-			border-color: var(--c-primary, #2563eb);
-			color: var(--c-on-primary, #fff);
 		}
 		.ngx-feedback__sessions,
 		.ngx-feedback__messages {

@@ -120,8 +120,14 @@ export interface NgxFeedbackTexts {
 	title: string;
 	close: string;
 	back: string;
+	/** @deprecated The tabs were replaced by the globe button (`global`). Kept so existing translations compile. */
 	thisPage: string;
+	/** @deprecated The tabs were replaced by the globe button (`global`). Kept so existing translations compile. */
 	ideas: string;
+	/** The globe button that switches to the sessions about the whole app. */
+	global: string;
+	/** Title of the panel and of the breadcrumb for sessions about the whole app. */
+	wholeApp: string;
 	noSessions: string;
 	noIdeas: string;
 	newSession: string;
@@ -157,9 +163,12 @@ export const DEFAULT_FEEDBACK_TEXTS: NgxFeedbackTexts = {
 	thisPage: 'This page',
 	ideas: 'New page ideas',
 	noSessions: 'Nobody has discussed this page yet. Start the first session.',
-	noIdeas: 'No ideas yet. Describe a page you would like to have.',
+	global: 'Sessions about the whole app',
+	wholeApp: 'Whole app',
+	noIdeas:
+		'Nothing about the whole app yet. Start a session: a missing page, an idea or a question.',
 	newSession: 'What do you want to discuss on this page?',
-	newIdea: 'Which page is missing?',
+	newIdea: 'What do you want to discuss about the whole app?',
 	sessionTitle: 'Topic',
 	start: 'Start',
 	yourName: 'Your name',

@@ -242,7 +242,7 @@ describe('FeedbackComponent', () => {
 		expect(service.isOpen()).toBe(false);
 	});
 
-	it('keeps new page ideas apart from the sessions of the page', async () => {
+	it('shows the sessions about the whole app behind the globe button, apart from the page', async () => {
 		firestore.set('feedbackSessions', 's1', {
 			projectId: 'P1',
 			pageId: 'P1_new',
@@ -264,13 +264,26 @@ describe('FeedbackComponent', () => {
 			'A blog',
 		);
 
-		const ideasTab = [...document.querySelectorAll<HTMLButtonElement>('.ngx-feedback__tab')][1];
+		expect(document.querySelector('.ngx-feedback__tab')).toBeNull();
 
-		ideasTab.click();
+		const globe = document.querySelector<HTMLButtonElement>(
+			'[aria-label="Sessions about the whole app"]',
+		)!;
+
+		expect(globe.getAttribute('aria-pressed')).toBe('false');
+		globe.click();
 		await settle();
 
-		expect(ideasTab.getAttribute('aria-pressed')).toBe('true');
+		expect(globe.getAttribute('aria-pressed')).toBe('true');
+		expect(document.getElementById('ngx-feedback-title')?.textContent).toContain('Whole app');
 		expect(document.querySelector('.ngx-feedback__sessions')?.textContent).toContain('A blog');
+
+		globe.click();
+		await settle();
+
+		expect(document.querySelector('.ngx-feedback__sessions')?.textContent).not.toContain(
+			'A blog',
+		);
 	});
 
 	it('uploads attached files first and saves them with the message', async () => {
