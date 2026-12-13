@@ -37,11 +37,13 @@ import { StoreService } from '@wawjs/ngx-core';
 
 Do not import another package through its source path, `dist` path, or local bare alias such as `ngx-ui` from a library source file. Local relative imports are fine only inside the same package.
 
-If a library imports from another `@wawjs/ngx-*` package, update that library's `package.json` with a matching `peerDependencies` entry. Internal WAW package versions should use the current workspace range style, for example:
+If a library imports from another `@wawjs/ngx-*` package, add it to that library's `dependencies` (not `peerDependencies`) with a caret range of the same major, and allow it in the library's `allowedNonPeerDependencies` in `angular.json` (`"^@wawjs/"`), or the build fails:
 
 ```json
-"@wawjs/ngx-ui": ">=22.0.11"
+"dependencies": { "@wawjs/ngx-ui": "^22.0.17" }
 ```
+
+This follows the App ITKP dependency rule (`../../app/AGENTS.md`, "Packages and their dependencies"): our own packages are `dependencies` with `^`, so an app installs only the package it uses; Angular, `@angular/cdk`, `rxjs`, `firebase` and other host libraries the app sets up itself stay `peerDependencies` with `^<major>`. A third-party library that is the whole point of a package (`fabric` in `ngx-fabric`, `ace-builds` in `ngx-ace`) is a dependency; a heavy one that only an optional feature uses is an optional peer (`peerDependenciesMeta`).
 
 Examples:
 
@@ -221,11 +223,13 @@ The major version of every package is the Angular major it supports (owner decis
   `<major>.0.0` together: one changeset with `major` for all packages, plus a `BREAKING.md` section per package.
 - Between Angular majors, changesets use only `minor` (features) and `patch` (fixes). A breaking change to a
   package API waits for the next Angular major, or is made backward compatible (deprecate first).
-- Internal peers are lower bounds (`"@wawjs/ngx-core": ">=22.0.17"`). A package raises its lower bound only
-  when it needs a newer feature. While a new version stays in range, its peer dependents are not bumped
-  (Changesets 3 behavior, made explicit with `onlyUpdatePeerDependentsWhenOutOfRange` in
-  `.changeset/config.json`; checked with `npx changeset status --verbose`: a patch or minor to `ngx-core`
-  bumps only `ngx-core`).
+- Internal packages are `dependencies` with a caret range (`"@wawjs/ngx-core": "^22.0.17"`), and Angular peers
+  are `^22.0.0`, so one Angular major never mixes with another. `.changeset/config.json` sets
+  `updateInternalDependencies: "minor"`: a patch or minor to `ngx-core` alone releases only `ngx-core`.
+- When a package needs a newer feature of another package, change both in one pull request with a changeset for
+  each (`minor` for the feature). The release pull request then raises the range by itself (for example
+  `"@wawjs/ngx-core": "^22.1.0"` in `ngx-form`); do not edit internal ranges by hand. Check with
+  `npx changeset status --verbose`.
 
 ## Pull requests and releases (agents open them)
 
@@ -302,7 +306,7 @@ When changing package APIs:
 - Update the package `README.md` with current install/import/setup examples and consumer-facing usage notes.
 - Update the package `AI.md` with current coding-agent guidance, package boundaries, SSR notes, and preferred APIs.
 - Update the package's page in `ngx-app` after the release (a pull request there).
-- Update peer dependencies.
+- Update `dependencies` (internal packages) and `peerDependencies` (Angular and host libraries).
 - Run focused builds first, then `npm run build` when boundaries changed.
 
 When in doubt, prefer clear package ownership and explicit dependencies over hidden coupling.

@@ -17,10 +17,7 @@
 					"options": {
 						"tsConfig": "projects/ngx-core/tsconfig.lib.json",
 						"outputPath": "dist/ngx-core",
-						"assets": [
-							"projects/ngx-core/AI.md",
-							"projects/ngx-core/CHANGELOG.md"
-						]
+						"assets": ["projects/ngx-core/AI.md", "projects/ngx-core/CHANGELOG.md"]
 					},
 					"configurations": {
 						"production": {
@@ -45,13 +42,8 @@
 					"options": {
 						"tsConfig": "projects/ngx-ace/tsconfig.lib.json",
 						"outputPath": "dist/ngx-ace",
-						"assets": [
-							"projects/ngx-ace/AI.md",
-							"projects/ngx-ace/CHANGELOG.md"
-						],
-						"allowedNonPeerDependencies": [
-							"ace-builds"
-						]
+						"assets": ["projects/ngx-ace/AI.md", "projects/ngx-ace/CHANGELOG.md"],
+						"allowedNonPeerDependencies": ["ace-builds"]
 					},
 					"configurations": {
 						"production": {
@@ -76,11 +68,9 @@
 					"options": {
 						"tsConfig": "projects/ngx-fabric/tsconfig.lib.json",
 						"outputPath": "dist/ngx-fabric",
-						"assets": [
-							"projects/ngx-fabric/AI.md",
-							"projects/ngx-fabric/CHANGELOG.md"
-						],
+						"assets": ["projects/ngx-fabric/AI.md", "projects/ngx-fabric/CHANGELOG.md"],
 						"allowedNonPeerDependencies": [
+							"^@wawjs/",
 							"fabric",
 							"resize-observer-polyfill"
 						]
@@ -111,7 +101,8 @@
 						"assets": [
 							"projects/ngx-datetime/AI.md",
 							"projects/ngx-datetime/CHANGELOG.md"
-						]
+						],
+						"allowedNonPeerDependencies": ["^@wawjs/"]
 					},
 					"configurations": {
 						"production": {
@@ -136,10 +127,8 @@
 					"options": {
 						"tsConfig": "projects/ngx-http/tsconfig.lib.json",
 						"outputPath": "dist/ngx-http",
-						"assets": [
-							"projects/ngx-http/AI.md",
-							"projects/ngx-http/CHANGELOG.md"
-						]
+						"assets": ["projects/ngx-http/AI.md", "projects/ngx-http/CHANGELOG.md"],
+						"allowedNonPeerDependencies": ["^@wawjs/"]
 					},
 					"configurations": {
 						"production": {
@@ -164,10 +153,8 @@
 					"options": {
 						"tsConfig": "projects/ngx-map/tsconfig.lib.json",
 						"outputPath": "dist/ngx-map",
-						"assets": [
-							"projects/ngx-map/AI.md",
-							"projects/ngx-map/CHANGELOG.md"
-						]
+						"assets": ["projects/ngx-map/AI.md", "projects/ngx-map/CHANGELOG.md"],
+						"allowedNonPeerDependencies": ["^@wawjs/"]
 					},
 					"configurations": {
 						"production": {
@@ -192,10 +179,8 @@
 					"options": {
 						"tsConfig": "projects/ngx-crud/tsconfig.lib.json",
 						"outputPath": "dist/ngx-crud",
-						"assets": [
-							"projects/ngx-crud/AI.md",
-							"projects/ngx-crud/CHANGELOG.md"
-						]
+						"assets": ["projects/ngx-crud/AI.md", "projects/ngx-crud/CHANGELOG.md"],
+						"allowedNonPeerDependencies": ["^@wawjs/"]
 					},
 					"configurations": {
 						"production": {
@@ -220,10 +205,7 @@
 					"options": {
 						"tsConfig": "projects/ngx-socket/tsconfig.lib.json",
 						"outputPath": "dist/ngx-socket",
-						"assets": [
-							"projects/ngx-socket/AI.md",
-							"projects/ngx-socket/CHANGELOG.md"
-						]
+						"assets": ["projects/ngx-socket/AI.md", "projects/ngx-socket/CHANGELOG.md"]
 					},
 					"configurations": {
 						"production": {
@@ -248,10 +230,7 @@
 					"options": {
 						"tsConfig": "projects/ngx-rtc/tsconfig.lib.json",
 						"outputPath": "dist/ngx-rtc",
-						"assets": [
-							"projects/ngx-rtc/AI.md",
-							"projects/ngx-rtc/CHANGELOG.md"
-						]
+						"assets": ["projects/ngx-rtc/AI.md", "projects/ngx-rtc/CHANGELOG.md"]
 					},
 					"configurations": {
 						"production": {
@@ -279,7 +258,8 @@
 						"assets": [
 							"projects/ngx-translate/AI.md",
 							"projects/ngx-translate/CHANGELOG.md"
-						]
+						],
+						"allowedNonPeerDependencies": ["^@wawjs/"]
 					},
 					"configurations": {
 						"production": {
@@ -307,7 +287,8 @@
 						"assets": [
 							"projects/ngx-translate-firebase/AI.md",
 							"projects/ngx-translate-firebase/CHANGELOG.md"
-						]
+						],
+						"allowedNonPeerDependencies": ["^@wawjs/"]
 					},
 					"configurations": {
 						"production": {
@@ -337,9 +318,7 @@
 							"projects/ngx-feedback/CHANGELOG.md",
 							"projects/ngx-feedback/firestore.rules"
 						],
-						"allowedNonPeerDependencies": [
-							"modern-screenshot"
-						]
+						"allowedNonPeerDependencies": ["modern-screenshot"]
 					},
 					"configurations": {
 						"production": {
@@ -399,10 +378,8 @@
 					"options": {
 						"tsConfig": "projects/ngx-form/tsconfig.lib.json",
 						"outputPath": "dist/ngx-form",
-						"assets": [
-							"projects/ngx-form/AI.md",
-							"projects/ngx-form/CHANGELOG.md"
-						]
+						"assets": ["projects/ngx-form/AI.md", "projects/ngx-form/CHANGELOG.md"],
+						"allowedNonPeerDependencies": ["^@wawjs/"]
 					},
 					"configurations": {
 						"production": {
@@ -433,7 +410,8 @@
 							"projects/ngx-ui/styles.css",
 							"projects/ngx-ui/startup.css",
 							"projects/ngx-ui/CHANGELOG.md"
-						]
+						],
+						"allowedNonPeerDependencies": ["^@wawjs/"]
 					},
 					"configurations": {
 						"production": {
@@ -450,9 +428,7 @@
 					"options": {
 						"tsConfig": "projects/ngx-ui/tsconfig.spec.json",
 						"buildTarget": "::development",
-						"setupFiles": [
-							"projects/ngx-ui/src/testing/setup.ts"
-						]
+						"setupFiles": ["projects/ngx-ui/src/testing/setup.ts"]
 					}
 				}
 			}

@@ -15,7 +15,7 @@ Firestore holds one document per key: `{ sourceText: string, translations: { [la
 npm i @wawjs/ngx-translate-firebase
 ```
 
-Peer dependencies: `@wawjs/ngx-core`, `@wawjs/ngx-translate`, `@wawjs/ngx-ui`, `@angular/core`, `@angular/common`, `@angular/router`, `rxjs`. The package does **not** import the Firebase SDK: your app owns the Firebase setup and hands over the Firestore helpers.
+Dependencies: `@wawjs/ngx-core`, `@wawjs/ngx-translate` and `@wawjs/ngx-ui` (installed with it). Peer dependencies: `@angular/core`, `@angular/common`, `@angular/router`, `rxjs`. The package does **not** import the Firebase SDK: your app owns the Firebase setup and hands over the Firestore helpers.
 
 ## Setup
 

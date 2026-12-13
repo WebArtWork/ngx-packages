@@ -1,14 +1,16 @@
 {
 	"$schema": "https://unpkg.com/@changesets/config@4.0.0/schema.json",
-	"changelog": ["@changesets/changelog-github", { "repo": "WebArtWork/ngx-packages" }],
+	"changelog": [
+		"@changesets/changelog-github",
+		{
+			"repo": "WebArtWork/ngx-packages"
+		}
+	],
 	"commit": false,
 	"fixed": [],
 	"linked": [],
 	"access": "public",
 	"baseBranch": "master",
-	"updateInternalDependencies": "patch",
-	"ignore": [],
-	"___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {
-		"onlyUpdatePeerDependentsWhenOutOfRange": true
-	}
+	"updateInternalDependencies": "minor",
+	"ignore": []
 }

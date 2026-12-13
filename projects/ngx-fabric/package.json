@@ -22,13 +22,13 @@
 		}
 	],
 	"dependencies": {
+		"@wawjs/ngx-ui": "^22.0.17",
 		"fabric": "^7.0.0",
 		"resize-observer-polyfill": "^1.5.1"
 	},
 	"peerDependencies": {
-		"@angular/common": ">=22.0.0",
-		"@angular/core": ">=22.0.0",
-		"@wawjs/ngx-ui": ">=22.0.17"
+		"@angular/common": "^22.0.0",
+		"@angular/core": "^22.0.0"
 	},
 	"engines": {
 		"node": ">=24",
