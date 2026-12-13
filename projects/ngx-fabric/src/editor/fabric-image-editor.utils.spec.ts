@@ -40,8 +40,9 @@ describe('image editor helpers', () => {
 		expect(fitScale(0, 100, 500, 500)).toBe(1);
 	});
 
-	it('uses blocks of about a twelfth of the shorter side, at least 4 pixels', () => {
-		expect(pixelBlock(240, 120)).toBe(10);
-		expect(pixelBlock(20, 20)).toBe(4);
+	it('uses blocks large enough to hide text: a quarter of the shorter side, 10 to 40 pixels', () => {
+		expect(pixelBlock(240, 120)).toBe(30);
+		expect(pixelBlock(20, 20)).toBe(10);
+		expect(pixelBlock(1000, 800)).toBe(40);
 	});
 });

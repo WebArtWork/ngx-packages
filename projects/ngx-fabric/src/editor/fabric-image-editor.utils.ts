@@ -64,7 +64,7 @@ export function fitScale(
 	return Math.min(1, boxWidth / width, boxHeight / height);
 }
 
-/** The size of the blocks of a blurred area: about 12 blocks across its shorter side, at least 4 pixels. */
+/** The size of the blocks of a blurred area: about 4 blocks across its shorter side, 10 to 40 pixels, so text under it cannot be read. */
 export function pixelBlock(width: number, height: number): number {
-	return Math.max(4, Math.round(Math.min(width, height) / 12));
+	return Math.min(40, Math.max(10, Math.round(Math.min(width, height) / 4)));
 }
