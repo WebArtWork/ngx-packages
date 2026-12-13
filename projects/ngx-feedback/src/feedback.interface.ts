@@ -167,8 +167,8 @@ export const DEFAULT_FEEDBACK_TEXTS: NgxFeedbackTexts = {
 	wholeApp: 'Whole app',
 	noIdeas:
 		'Nothing about the whole app yet. Start a session: a missing page, an idea or a question.',
-	newSession: 'What do you want to discuss on this page?',
-	newIdea: 'What do you want to discuss about the whole app?',
+	newSession: 'New topic about this page',
+	newIdea: 'New topic about the app',
 	sessionTitle: 'Topic',
 	start: 'Start',
 	yourName: 'Your name',

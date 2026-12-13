@@ -527,6 +527,12 @@ interface ComposerFile {
 			line-height: 20px;
 			box-sizing: border-box;
 		}
+		.ngx-feedback__field::placeholder,
+		.ngx-feedback__message-input::placeholder {
+			color: var(--c-text-muted, #6b7280);
+			font-size: 0.875rem;
+			opacity: 1;
+		}
 		.ngx-feedback__message-input {
 			flex: 1;
 			min-width: 0;
