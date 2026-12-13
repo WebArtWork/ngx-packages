@@ -1,0 +1,53 @@
+{
+	"name": "@wawjs/ngx-feedback",
+	"version": "22.0.0",
+	"exports": {
+		".": "./public-api.ts"
+	},
+	"description": "Feedback and explanation chats on every page of an Angular app, stored in Firestore (webart-work by default, or your own Firebase project).",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-feedback"
+	},
+	"funding": [
+		{
+			"type": "website",
+			"url": "http://wawjs.dev/fund"
+		},
+		{
+			"type": "opencollective",
+			"url": "https://opencollective.com/wawjs"
+		}
+	],
+	"peerDependencies": {
+		"@angular/core": ">=22.0.0",
+		"@angular/common": ">=22.0.0",
+		"@angular/router": ">=22.0.0",
+		"rxjs": ">=7.5.0",
+		"firebase": ">=13.0.0"
+	},
+	"engines": {
+		"node": ">=24",
+		"npm": ">=11"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"sideEffects": false,
+	"keywords": [
+		"angular",
+		"angular-library",
+		"ngx",
+		"typescript",
+		"ngx-feedback",
+		"feedback",
+		"chat",
+		"firebase",
+		"firestore",
+		"waw",
+		"web-art-work"
+	],
+	"homepage": "https://ngx-app.webart.work/feedback"
+}

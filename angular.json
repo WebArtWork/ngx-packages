@@ -321,6 +321,42 @@
 				}
 			}
 		},
+		"ngx-feedback": {
+			"projectType": "library",
+			"root": "projects/ngx-feedback",
+			"sourceRoot": "projects/ngx-feedback/src",
+			"prefix": "lib",
+			"architect": {
+				"build": {
+					"builder": "@angular/build:library",
+					"options": {
+						"tsConfig": "projects/ngx-feedback/tsconfig.lib.json",
+						"outputPath": "dist/ngx-feedback",
+						"assets": [
+							"projects/ngx-feedback/AI.md",
+							"projects/ngx-feedback/CHANGELOG.md",
+							"projects/ngx-feedback/firestore.rules"
+						]
+					},
+					"configurations": {
+						"production": {
+							"tsConfig": "projects/ngx-feedback/tsconfig.lib.prod.json"
+						},
+						"development": {
+							"compilationMode": "full"
+						}
+					},
+					"defaultConfiguration": "production"
+				},
+				"test": {
+					"builder": "@angular/build:unit-test",
+					"options": {
+						"tsConfig": "projects/ngx-feedback/tsconfig.spec.json",
+						"buildTarget": "::development"
+					}
+				}
+			}
+		},
 		"ngx-tinymce": {
 			"projectType": "library",
 			"root": "projects/ngx-tinymce",
