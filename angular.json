@@ -334,7 +334,8 @@
 						"outputPath": "dist/ngx-feedback",
 						"assets": [
 							"projects/ngx-feedback/AI.md",
-							"projects/ngx-feedback/CHANGELOG.md"
+							"projects/ngx-feedback/CHANGELOG.md",
+							"projects/ngx-feedback/firestore.rules"
 						]
 					},
 					"configurations": {

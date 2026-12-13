@@ -19,6 +19,7 @@ import {
 	matchesHotkey,
 	parseHotkey,
 } from './feedback.utils';
+import { WEBART_WORK_FIREBASE, createFeedbackFirebase } from './feedback.firebase';
 
 const SESSIONS = 'feedbackSessions';
 const MESSAGES = 'feedbackMessages';
@@ -69,6 +70,7 @@ export class FeedbackService {
 
 	private _firestore?: Promise<NgxFeedbackFirestore>;
 	private _userId?: Promise<string>;
+	private _firebase?: ReturnType<typeof createFeedbackFirebase>;
 
 	constructor() {
 		const destroyRef = inject(DestroyRef);
@@ -230,20 +232,32 @@ export class FeedbackService {
 	}
 
 	private _getFirestore(): Promise<NgxFeedbackFirestore> {
-		return (this._firestore ??= Promise.resolve(this._config.firestore()).catch(error => {
+		return (this._firestore ??= Promise.resolve(
+			(this._config.firestore ?? this._defaultFirebase().firestore)(),
+		).catch(error => {
 			this._firestore = undefined;
 			throw error;
 		}));
 	}
 
 	private _getUserId(): Promise<string> {
-		return (this._userId ??= Promise.resolve(this._config.user()).then(user => {
+		return (this._userId ??= Promise.resolve(
+			(this._config.user ?? this._defaultFirebase().user)(),
+		).then(user => {
 			if (!user?.id) throw new Error('ngx-feedback: no user id');
 
 			if (!this.userName() && user.name) this.setName(user.name);
 
 			return user.id;
 		}));
+	}
+
+	/** The second Firebase app of the package: webart-work by default, or the project the app configured. */
+	private _defaultFirebase(): ReturnType<typeof createFeedbackFirebase> {
+		return (this._firebase ??= createFeedbackFirebase(
+			this._config.firebase ?? WEBART_WORK_FIREBASE,
+			this._config.appName,
+		));
 	}
 
 	private _readName(): string {

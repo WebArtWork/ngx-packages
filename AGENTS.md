@@ -22,7 +22,7 @@ Current library packages:
 - `ngx-fabric`: Fabric canvas integration.
 - `ngx-tinymce`: TinyMCE integration.
 - `ngx-translate-firebase`: custom translations stored in Firestore, a key selector and an editor page.
-- `ngx-feedback`: a hotkey panel on every page with the page explanation and feedback chats in Firestore, read by the team through the webart-work MCP.
+- `ngx-feedback`: a hotkey panel on every page with the page explanation and feedback chats in Firestore (webart-work by default, or the app's own Firebase project with the shipped `firestore.rules`).
 
 When changing a package, also consider its page in `ngx-app`: it is the live example and the integration check for package consumers. Try the change there with the pkg.pr.new preview build of the pull request (see "Pull requests and releases").
 

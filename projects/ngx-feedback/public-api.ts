@@ -2,6 +2,7 @@
  *	Setup
  */
 export * from './src/feedback.interface';
+export * from './src/feedback.firebase';
 export * from './src/feedback.service';
 export * from './src/feedback.utils';
 export * from './src/provide-ngx-feedback';

@@ -57,9 +57,9 @@ export interface FeedbackSnapshotDoc {
 }
 
 /**
- * The Firestore helpers the package needs. They match the modular Firebase SDK, so an app returns
+ * The Firestore helpers the package needs, as in the modular Firebase SDK:
  * `{ db: getFirestore(app), collection, doc, query, where, onSnapshot, addDoc }` from `firebase/firestore`.
- * The app owns the Firebase setup (usually a second, named Firebase app); the package never imports the SDK.
+ * The package builds them itself; an app passes its own only through the advanced `firestore` option.
  */
 export interface NgxFeedbackFirestore {
 	db: unknown;
@@ -120,15 +120,39 @@ export const DEFAULT_FEEDBACK_TEXTS: NgxFeedbackTexts = {
 	error: 'Something went wrong. Try again.',
 };
 
+/** A Firebase web config (`FirebaseOptions` of `firebase/app`). */
+export interface FeedbackFirebaseOptions {
+	apiKey: string;
+	authDomain?: string;
+	projectId: string;
+	storageBucket?: string;
+	messagingSenderId?: string;
+	appId: string;
+	[key: string]: unknown;
+}
+
 export interface NgxFeedbackConfig {
-	/** The project id in the webart-work MCP (`list_projects`). */
+	/**
+	 * Groups the feedback of one app. With the default Firebase project it is the project id in the webart-work MCP
+	 * (`list_projects`); with your own Firebase project it is any id you choose.
+	 */
 	projectId: string;
 
-	/** Returns the Firestore helpers (lazy, so the Firebase SDK loads on first use). */
-	firestore: () => NgxFeedbackFirestore | Promise<NgxFeedbackFirestore>;
+	/**
+	 * Firebase project that stores the feedback. Defaults to `webart-work` (`WEBART_WORK_FIREBASE`), where the
+	 * Web Art Work team reads it. With your own project you add `firestore.rules` of this package to it and read
+	 * the feedback yourself.
+	 */
+	firebase?: FeedbackFirebaseOptions;
 
-	/** The signed-in user of the feedback app, asked for before the first write (for example after `signInAnonymously`). */
-	user: () => FeedbackUser | Promise<FeedbackUser>;
+	/** Name of the second Firebase app the package creates. Defaults to `ngx-feedback`. */
+	appName?: string;
+
+	/** Advanced: your own Firestore helpers instead of the Firebase app the package creates. */
+	firestore?: () => NgxFeedbackFirestore | Promise<NgxFeedbackFirestore>;
+
+	/** Advanced: your own user instead of the anonymous sign-in of the package. Asked for before the first write. */
+	user?: () => FeedbackUser | Promise<FeedbackUser>;
 
 	/** Key combination that opens and closes the panel. Defaults to `alt+shift+f`; `''` turns it off. */
 	hotkey?: string;

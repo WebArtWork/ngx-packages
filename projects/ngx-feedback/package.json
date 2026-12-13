@@ -4,7 +4,7 @@
 	"exports": {
 		".": "./public-api.ts"
 	},
-	"description": "Feedback and explanation chats on every page of an Angular app, stored in Firestore and handled by the team through the webart-work MCP.",
+	"description": "Feedback and explanation chats on every page of an Angular app, stored in Firestore (webart-work by default, or your own Firebase project).",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
@@ -25,7 +25,8 @@
 		"@angular/core": ">=22.0.0",
 		"@angular/common": ">=22.0.0",
 		"@angular/router": ">=22.0.0",
-		"rxjs": ">=7.5.0"
+		"rxjs": ">=7.5.0",
+		"firebase": ">=13.0.0"
 	},
 	"engines": {
 		"node": ">=24",
