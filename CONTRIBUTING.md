@@ -59,9 +59,11 @@ with the changes described in each package's `BREAKING.md`. Between Angular majo
 releases; `major` changesets are used only for the Angular upgrade. `minor` and `patch` numbers are per
 package.
 
-Packages that use each other declare it in `peerDependencies` with a lower bound (`>=22.0.17`). A release of
-one package does not bump the packages that peer on it while its version stays in their range. A package raises
-its lower bound only when it needs a newer feature of the other package.
+Packages that use each other declare it in `dependencies` with a caret range (`"@wawjs/ngx-core": "^22.0.17"`),
+so an app installs only the package it uses. Angular, `rxjs` and `firebase` stay `peerDependencies` (`^22.0.0`).
+A release of one package does not release the packages that use it. When a package needs a newer feature of
+another one, change both in the same pull request with a changeset for each: the release pull request raises
+the range (`updateInternalDependencies: "minor"`), so internal ranges are never edited by hand.
 
 ## Publishing
 
