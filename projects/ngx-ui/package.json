@@ -6,7 +6,11 @@
 	},
 	"description": "Angular reusable UI components, services, and SSR-safe theme state package from Web Art Work.",
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-ui",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-ui"
+	},
 	"funding": [
 		{
 			"type": "website",
@@ -51,5 +55,6 @@
 		"theme",
 		"dark-mode",
 		"light-mode"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/ui"
 }

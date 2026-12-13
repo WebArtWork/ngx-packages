@@ -6,7 +6,11 @@
 	},
 	"description": "Angular CRUD and offline-aware data flow package from Web Art Work.",
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-crud",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-crud"
+	},
 	"funding": [
 		{
 			"type": "website",
@@ -58,5 +62,6 @@
 		"network",
 		"http",
 		"store"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/crud"
 }

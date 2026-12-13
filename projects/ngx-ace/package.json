@@ -6,7 +6,11 @@
 		".": "./public-api.ts"
 	},
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-ace",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-ace"
+	},
 	"funding": [
 		{
 			"type": "website",
@@ -47,5 +51,6 @@
 		"code-editor",
 		"signals",
 		"syntax-highlighting"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/ace"
 }

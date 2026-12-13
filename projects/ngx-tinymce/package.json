@@ -6,7 +6,11 @@
 	},
 	"description": "Angular TinyMCE editor integration package from Web Art Work.",
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-tinymce",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-tinymce"
+	},
 	"peerDependencies": {
 		"@angular/core": ">=22.0.0",
 		"@angular/common": ">=22.0.0",
@@ -34,5 +38,6 @@
 		"editor",
 		"rich-text",
 		"wysiwyg"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/tinymce"
 }

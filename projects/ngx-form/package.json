@@ -6,7 +6,11 @@
 	},
 	"description": "Dynamic form schema services and standalone Angular form renderer from Web Art Work.",
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-form",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-form"
+	},
 	"funding": [
 		{
 			"type": "website",
@@ -49,5 +53,6 @@
 		"signals",
 		"dynamic-form",
 		"ssr"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/form"
 }

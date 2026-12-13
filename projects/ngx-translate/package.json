@@ -6,7 +6,11 @@
 	},
 	"description": "Angular language and runtime translation package from Web Art Work.",
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-translate",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-translate"
+	},
 	"funding": [
 		{
 			"type": "website",
@@ -48,5 +52,6 @@
 		"i18n",
 		"translate",
 		"language"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/translate"
 }

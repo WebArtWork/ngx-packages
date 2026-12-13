@@ -6,825 +6,6 @@
 	"version": 1,
 	"newProjectRoot": "projects",
 	"projects": {
-		"ngx-datetime-app": {
-			"projectType": "application",
-			"root": "projects/ngx-datetime-app",
-			"sourceRoot": "projects/ngx-datetime-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-datetime-app/src/main.ts",
-						"server": "projects/ngx-datetime-app/src/main.server.ts",
-						"index": "projects/ngx-datetime-app/src/index.html",
-						"tsConfig": "projects/ngx-datetime-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-datetime-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-datetime-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-datetime-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-datetime-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-datetime-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-core-app": {
-			"projectType": "application",
-			"root": "projects/ngx-core-app",
-			"sourceRoot": "projects/ngx-core-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-core-app/src/main.ts",
-						"server": "projects/ngx-core-app/src/main.server.ts",
-						"index": "projects/ngx-core-app/src/index.html",
-						"tsConfig": "projects/ngx-core-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-core-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-core-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-core-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-core-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-core-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-ace-app": {
-			"projectType": "application",
-			"root": "projects/ngx-ace-app",
-			"sourceRoot": "projects/ngx-ace-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-ace-app/src/main.ts",
-						"server": "projects/ngx-ace-app/src/main.server.ts",
-						"index": "projects/ngx-ace-app/src/index.html",
-						"tsConfig": "projects/ngx-ace-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-ace-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-ace-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-ace-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-ace-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-ace-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-fabric-app": {
-			"projectType": "application",
-			"root": "projects/ngx-fabric-app",
-			"sourceRoot": "projects/ngx-fabric-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-fabric-app/src/main.ts",
-						"server": "projects/ngx-fabric-app/src/main.server.ts",
-						"index": "projects/ngx-fabric-app/src/index.html",
-						"tsConfig": "projects/ngx-fabric-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-fabric-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-fabric-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-fabric-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-fabric-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-fabric-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-http-app": {
-			"projectType": "application",
-			"root": "projects/ngx-http-app",
-			"sourceRoot": "projects/ngx-http-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-http-app/src/main.ts",
-						"server": "projects/ngx-http-app/src/main.server.ts",
-						"index": "projects/ngx-http-app/src/index.html",
-						"tsConfig": "projects/ngx-http-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-http-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-http-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-http-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-http-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-http-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-crud-app": {
-			"projectType": "application",
-			"root": "projects/ngx-crud-app",
-			"sourceRoot": "projects/ngx-crud-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-crud-app/src/main.ts",
-						"server": "projects/ngx-crud-app/src/main.server.ts",
-						"index": "projects/ngx-crud-app/src/index.html",
-						"tsConfig": "projects/ngx-crud-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-crud-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-crud-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-crud-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-crud-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-crud-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-socket-app": {
-			"projectType": "application",
-			"root": "projects/ngx-socket-app",
-			"sourceRoot": "projects/ngx-socket-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-socket-app/src/main.ts",
-						"server": "projects/ngx-socket-app/src/main.server.ts",
-						"index": "projects/ngx-socket-app/src/index.html",
-						"tsConfig": "projects/ngx-socket-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-socket-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-socket-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-socket-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-socket-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-socket-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-rtc-app": {
-			"projectType": "application",
-			"root": "projects/ngx-rtc-app",
-			"sourceRoot": "projects/ngx-rtc-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-rtc-app/src/main.ts",
-						"server": "projects/ngx-rtc-app/src/main.server.ts",
-						"index": "projects/ngx-rtc-app/src/index.html",
-						"tsConfig": "projects/ngx-rtc-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-rtc-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-rtc-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-rtc-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-rtc-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-rtc-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-translate-app": {
-			"projectType": "application",
-			"root": "projects/ngx-translate-app",
-			"sourceRoot": "projects/ngx-translate-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-translate-app/src/main.ts",
-						"server": "projects/ngx-translate-app/src/main.server.ts",
-						"index": "projects/ngx-translate-app/src/index.html",
-						"tsConfig": "projects/ngx-translate-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-translate-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-translate-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-translate-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-translate-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-translate-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-tinymce-app": {
-			"projectType": "application",
-			"root": "projects/ngx-tinymce-app",
-			"sourceRoot": "projects/ngx-tinymce-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-tinymce-app/src/main.ts",
-						"server": "projects/ngx-tinymce-app/src/main.server.ts",
-						"index": "projects/ngx-tinymce-app/src/index.html",
-						"tsConfig": "projects/ngx-tinymce-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-tinymce-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-tinymce-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-tinymce-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-tinymce-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-tinymce-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-ui-app": {
-			"projectType": "application",
-			"root": "projects/ngx-ui-app",
-			"sourceRoot": "projects/ngx-ui-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-ui-app/src/main.ts",
-						"server": "projects/ngx-ui-app/src/main.server.ts",
-						"index": "projects/ngx-ui-app/src/index.html",
-						"tsConfig": "projects/ngx-ui-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-ui-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-ui-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-ui-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-ui-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-ui-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-form-app": {
-			"projectType": "application",
-			"root": "projects/ngx-form-app",
-			"sourceRoot": "projects/ngx-form-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-form-app/src/main.ts",
-						"server": "projects/ngx-form-app/src/main.server.ts",
-						"index": "projects/ngx-form-app/src/index.html",
-						"tsConfig": "projects/ngx-form-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-form-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-form-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-form-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-form-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-form-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
-		"ngx-map-app": {
-			"projectType": "application",
-			"root": "projects/ngx-map-app",
-			"sourceRoot": "projects/ngx-map-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
-					"options": {
-						"browser": "projects/ngx-map-app/src/main.ts",
-						"server": "projects/ngx-map-app/src/main.server.ts",
-						"index": "projects/ngx-map-app/src/index.html",
-						"tsConfig": "projects/ngx-map-app/tsconfig.app.json",
-						"prerender": {
-							"discoverRoutes": true,
-							"routesFile": "projects/ngx-map-app/src/prerender-routes.txt"
-						},
-						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-map-app/src/assets"
-							}
-						],
-						"styles": ["projects/ngx-map-app/src/styles.scss"]
-					},
-					"configurations": {
-						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "500kB",
-									"maximumError": "1MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
-						},
-						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
-						}
-					},
-					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-map-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-map-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
-				}
-			}
-		},
 		"ngx-core": {
 			"projectType": "library",
 			"root": "projects/ngx-core",
@@ -836,7 +17,10 @@
 					"options": {
 						"tsConfig": "projects/ngx-core/tsconfig.lib.json",
 						"outputPath": "dist/ngx-core",
-						"assets": ["projects/ngx-core/AI.md"]
+						"assets": [
+							"projects/ngx-core/AI.md",
+							"projects/ngx-core/CHANGELOG.md"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -861,8 +45,13 @@
 					"options": {
 						"tsConfig": "projects/ngx-ace/tsconfig.lib.json",
 						"outputPath": "dist/ngx-ace",
-						"assets": ["projects/ngx-ace/AI.md"],
-						"allowedNonPeerDependencies": ["ace-builds"]
+						"assets": [
+							"projects/ngx-ace/AI.md",
+							"projects/ngx-ace/CHANGELOG.md"
+						],
+						"allowedNonPeerDependencies": [
+							"ace-builds"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -887,8 +76,14 @@
 					"options": {
 						"tsConfig": "projects/ngx-fabric/tsconfig.lib.json",
 						"outputPath": "dist/ngx-fabric",
-						"assets": ["projects/ngx-fabric/AI.md"],
-						"allowedNonPeerDependencies": ["fabric", "resize-observer-polyfill"]
+						"assets": [
+							"projects/ngx-fabric/AI.md",
+							"projects/ngx-fabric/CHANGELOG.md"
+						],
+						"allowedNonPeerDependencies": [
+							"fabric",
+							"resize-observer-polyfill"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -913,7 +108,10 @@
 					"options": {
 						"tsConfig": "projects/ngx-datetime/tsconfig.lib.json",
 						"outputPath": "dist/ngx-datetime",
-						"assets": ["projects/ngx-datetime/AI.md"]
+						"assets": [
+							"projects/ngx-datetime/AI.md",
+							"projects/ngx-datetime/CHANGELOG.md"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -938,7 +136,10 @@
 					"options": {
 						"tsConfig": "projects/ngx-http/tsconfig.lib.json",
 						"outputPath": "dist/ngx-http",
-						"assets": ["projects/ngx-http/AI.md"]
+						"assets": [
+							"projects/ngx-http/AI.md",
+							"projects/ngx-http/CHANGELOG.md"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -963,7 +164,10 @@
 					"options": {
 						"tsConfig": "projects/ngx-map/tsconfig.lib.json",
 						"outputPath": "dist/ngx-map",
-						"assets": ["projects/ngx-map/AI.md"]
+						"assets": [
+							"projects/ngx-map/AI.md",
+							"projects/ngx-map/CHANGELOG.md"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -988,7 +192,10 @@
 					"options": {
 						"tsConfig": "projects/ngx-crud/tsconfig.lib.json",
 						"outputPath": "dist/ngx-crud",
-						"assets": ["projects/ngx-crud/AI.md"]
+						"assets": [
+							"projects/ngx-crud/AI.md",
+							"projects/ngx-crud/CHANGELOG.md"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -1013,7 +220,10 @@
 					"options": {
 						"tsConfig": "projects/ngx-socket/tsconfig.lib.json",
 						"outputPath": "dist/ngx-socket",
-						"assets": ["projects/ngx-socket/AI.md"]
+						"assets": [
+							"projects/ngx-socket/AI.md",
+							"projects/ngx-socket/CHANGELOG.md"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -1038,7 +248,10 @@
 					"options": {
 						"tsConfig": "projects/ngx-rtc/tsconfig.lib.json",
 						"outputPath": "dist/ngx-rtc",
-						"assets": ["projects/ngx-rtc/AI.md"]
+						"assets": [
+							"projects/ngx-rtc/AI.md",
+							"projects/ngx-rtc/CHANGELOG.md"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -1063,7 +276,10 @@
 					"options": {
 						"tsConfig": "projects/ngx-translate/tsconfig.lib.json",
 						"outputPath": "dist/ngx-translate",
-						"assets": ["projects/ngx-translate/AI.md"]
+						"assets": [
+							"projects/ngx-translate/AI.md",
+							"projects/ngx-translate/CHANGELOG.md"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -1084,83 +300,24 @@
 			"prefix": "lib",
 			"architect": {
 				"build": {
-				"builder": "@angular/build:library",
-				"options": {
-					"tsConfig": "projects/ngx-translate-firebase/tsconfig.lib.json",
-					"outputPath": "dist/ngx-translate-firebase",
-					"assets": [
-						"projects/ngx-translate-firebase/AI.md"
-					]
-				},
-				"configurations": {
-					"production": {
-						"tsConfig": "projects/ngx-translate-firebase/tsconfig.lib.prod.json"
-					},
-					"development": {
-						"compilationMode": "full"
-					}
-				},
-				"defaultConfiguration": "production"
-			}
-			}
-		},
-		"ngx-translate-firebase-app": {
-			"projectType": "application",
-			"root": "projects/ngx-translate-firebase-app",
-			"sourceRoot": "projects/ngx-translate-firebase-app/src",
-			"prefix": "app",
-			"architect": {
-				"build": {
-					"builder": "@angular/build:application",
+					"builder": "@angular/build:library",
 					"options": {
-						"browser": "projects/ngx-translate-firebase-app/src/main.ts",
-						"index": "projects/ngx-translate-firebase-app/src/index.html",
-						"tsConfig": "projects/ngx-translate-firebase-app/tsconfig.app.json",
+						"tsConfig": "projects/ngx-translate-firebase/tsconfig.lib.json",
+						"outputPath": "dist/ngx-translate-firebase",
 						"assets": [
-							{
-								"glob": "**/*",
-								"input": "projects/ngx-translate-firebase-app/src/assets"
-							}
-						],
-						"styles": [
-							"projects/ngx-translate-firebase-app/src/styles.scss"
+							"projects/ngx-translate-firebase/AI.md",
+							"projects/ngx-translate-firebase/CHANGELOG.md"
 						]
 					},
 					"configurations": {
 						"production": {
-							"budgets": [
-								{
-									"type": "initial",
-									"maximumWarning": "800kB",
-									"maximumError": "2MB"
-								},
-								{
-									"type": "anyComponentStyle",
-									"maximumWarning": "8kB",
-									"maximumError": "12kB"
-								}
-							],
-							"outputHashing": "all"
+							"tsConfig": "projects/ngx-translate-firebase/tsconfig.lib.prod.json"
 						},
 						"development": {
-							"optimization": false,
-							"extractLicenses": false,
-							"sourceMap": true
+							"compilationMode": "full"
 						}
 					},
 					"defaultConfiguration": "production"
-				},
-				"serve": {
-					"builder": "@angular/build:dev-server",
-					"configurations": {
-						"production": {
-							"buildTarget": "ngx-translate-firebase-app:build:production"
-						},
-						"development": {
-							"buildTarget": "ngx-translate-firebase-app:build:development"
-						}
-					},
-					"defaultConfiguration": "development"
 				}
 			}
 		},
@@ -1175,7 +332,10 @@
 					"options": {
 						"tsConfig": "projects/ngx-tinymce/tsconfig.lib.json",
 						"outputPath": "dist/ngx-tinymce",
-						"assets": ["projects/ngx-tinymce/AI.md"]
+						"assets": [
+							"projects/ngx-tinymce/AI.md",
+							"projects/ngx-tinymce/CHANGELOG.md"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -1200,7 +360,10 @@
 					"options": {
 						"tsConfig": "projects/ngx-form/tsconfig.lib.json",
 						"outputPath": "dist/ngx-form",
-						"assets": ["projects/ngx-form/AI.md"]
+						"assets": [
+							"projects/ngx-form/AI.md",
+							"projects/ngx-form/CHANGELOG.md"
+						]
 					},
 					"configurations": {
 						"production": {
@@ -1229,7 +392,8 @@
 							"projects/ngx-ui/AI.md",
 							"projects/ngx-ui/ACCESSIBILITY.md",
 							"projects/ngx-ui/styles.css",
-							"projects/ngx-ui/startup.css"
+							"projects/ngx-ui/startup.css",
+							"projects/ngx-ui/CHANGELOG.md"
 						]
 					},
 					"configurations": {
@@ -1247,7 +411,9 @@
 					"options": {
 						"tsConfig": "projects/ngx-ui/tsconfig.spec.json",
 						"buildTarget": "::development",
-						"setupFiles": ["projects/ngx-ui/src/testing/setup.ts"]
+						"setupFiles": [
+							"projects/ngx-ui/src/testing/setup.ts"
+						]
 					}
 				}
 			}

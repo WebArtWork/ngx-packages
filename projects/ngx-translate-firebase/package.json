@@ -6,7 +6,11 @@
 	},
 	"description": "Custom translations stored in Firebase Firestore on top of @wawjs/ngx-translate: service, key selector and admin page.",
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-translate-firebase",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-translate-firebase"
+	},
 	"funding": [
 		{
 			"type": "website",
@@ -46,5 +50,6 @@
 		"firestore",
 		"waw",
 		"web-art-work"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/translate-firebase"
 }

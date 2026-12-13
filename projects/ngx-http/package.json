@@ -6,7 +6,11 @@
 	},
 	"description": "Angular HTTP and connectivity package from Web Art Work.",
 	"license": "MIT",
-	"repository": "WebArtWork/ngx-http",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-http"
+	},
 	"funding": [
 		{
 			"type": "website",
@@ -60,5 +64,6 @@
 		"realtime",
 		"network",
 		"http"
-	]
+	],
+	"homepage": "https://ngx-app.webart.work/http"
 }
