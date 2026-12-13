@@ -5,7 +5,8 @@ Feedback chats on every page of an Angular app. Anyone who uses the app presses 
 
 - **What this page is for**: a short explanation the team writes, so people understand the page.
 - **Sessions of this page**: chats where people discuss what the page should have. Anyone can start one.
-- **New page ideas**: chats about pages that do not exist yet.
+- **Whole app** (the globe button next to close): chats about the app as a whole, such as a missing page or an
+  idea that is not about one page.
 
 The chat works like a messenger: one line that grows as you type (Enter sends, Shift+Enter adds a line), a
 button to attach files, and a button to **point at a part of the page**: drag a rectangle over it, or click an
