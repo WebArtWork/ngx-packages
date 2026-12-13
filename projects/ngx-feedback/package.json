@@ -1,6 +1,6 @@
 {
 	"name": "@wawjs/ngx-feedback",
-	"version": "22.2.1",
+	"version": "22.3.0",
 	"exports": {
 		".": "./public-api.ts"
 	},
@@ -22,7 +22,7 @@
 		}
 	],
 	"dependencies": {
-		"@wawjs/ngx-fabric": "^22.0.17",
+		"@wawjs/ngx-fabric": "^22.1.0",
 		"modern-screenshot": "^4.7.0"
 	},
 	"peerDependencies": {

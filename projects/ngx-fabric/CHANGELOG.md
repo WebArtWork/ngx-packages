@@ -1,5 +1,11 @@
 # @wawjs/ngx-fabric
 
+## 22.1.0
+
+### Minor Changes
+
+- [#14](https://github.com/WebArtWork/ngx-packages/pull/14) [`c5605a7`](https://github.com/WebArtWork/ngx-packages/commit/c5605a7e496b6a0379524f84d371198efd264288) Thanks [@CrackerakiUA](https://github.com/CrackerakiUA)! - New `FabricImageEditorComponent` (`<ngx-fabric-image-editor>`): edit an image with pen, highlighter, arrow, rectangle, ellipse, text, blur and crop, colors, line widths, undo and redo. It fills its container and has no modal of its own, so you place it on a page or in your own modal; `saved` gives the edited image as a `Blob` at full size.
+
 ## 22.0.18
 
 ### Patch Changes
