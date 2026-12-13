@@ -4,7 +4,7 @@
 // Angular libraries are published from dist/<package> (ng-packagr writes the publishable package.json
 // there), so `changeset publish`, which publishes the workspace folder, cannot be used. This script:
 // 1. builds every library in dependency order (scripts/build-libs.mjs);
-// 2. runs `npm publish dist/<package> --provenance --access public` for each unpublished version
+// 2. runs `npm publish ./dist/<package> --provenance --access public` for each unpublished version
 //    (trusted publishing: npm takes the identity from the workflow's OIDC token);
 // 3. creates the git tag `<name>@<version>` and appends a `git-tag` event to the file in
 //    CHANGESETS_OUTPUT, which changesets/action reads to push the tags and create GitHub releases.
@@ -91,7 +91,7 @@ for (const folder of _buildOrder) {
 	console.log(`\n=== Publishing ${name}@${version} ===`);
 	const publish = _run(
 		_isWindows ? 'npm.cmd' : 'npm',
-		['publish', dist, '--provenance', '--access', 'public'],
+		['publish', `./${dist}`, '--provenance', '--access', 'public'],
 		{
 			stdio: 'inherit',
 		},
