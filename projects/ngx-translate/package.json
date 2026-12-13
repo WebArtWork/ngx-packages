@@ -1,6 +1,6 @@
 {
 	"name": "@wawjs/ngx-translate",
-	"version": "22.0.17",
+	"version": "22.0.18",
 	"exports": {
 		".": "./public-api.ts"
 	},

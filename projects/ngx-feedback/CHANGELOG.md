@@ -1,5 +1,11 @@
 # @wawjs/ngx-feedback
 
+## 22.2.1
+
+### Patch Changes
+
+- [#12](https://github.com/WebArtWork/ngx-packages/pull/12) [`96fbbd0`](https://github.com/WebArtWork/ngx-packages/commit/96fbbd09578ff3a174b9b6ced78955d3f45b0c17) Thanks [@CrackerakiUA](https://github.com/CrackerakiUA)! - Other `@wawjs/ngx-*` packages this package uses are now `dependencies` with a `^22` range instead of peers, so npm installs them with it. Angular, `rxjs` and `firebase` peers are now `^` ranges of their current major (Angular `^22.0.0`). Apps that list every package themselves keep working.
+
 ## 22.2.0
 
 ### Minor Changes

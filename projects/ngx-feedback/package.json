@@ -1,6 +1,6 @@
 {
 	"name": "@wawjs/ngx-feedback",
-	"version": "22.2.0",
+	"version": "22.2.1",
 	"exports": {
 		".": "./public-api.ts"
 	},
