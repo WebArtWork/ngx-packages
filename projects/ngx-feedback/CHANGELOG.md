@@ -1,5 +1,17 @@
 # @wawjs/ngx-feedback
 
+## 22.3.0
+
+### Minor Changes
+
+- [#14](https://github.com/WebArtWork/ngx-packages/pull/14) [`c5605a7`](https://github.com/WebArtWork/ngx-packages/commit/c5605a7e496b6a0379524f84d371198efd264288) Thanks [@CrackerakiUA](https://github.com/CrackerakiUA)! - Click a draft image to edit it with the `@wawjs/ngx-fabric` image editor before sending (loaded only when opened). The page explanation becomes "About this page" tips above the sessions: 3 lines, and a "Show more" button shows the rest. New texts `editImage`, `tips`, `showMore`, `showLess`.
+
+### Patch Changes
+
+- [#14](https://github.com/WebArtWork/ngx-packages/pull/14) [`b003dc8`](https://github.com/WebArtWork/ngx-packages/commit/b003dc8a17eef25c873a4b07692142a9ccc1111c) Thanks [@CrackerakiUA](https://github.com/CrackerakiUA)! - Shorter placeholders for a new topic ("New topic about this page", "New topic about the app") in a smaller, muted font, so they fit the field.
+- Updated dependencies [[`c5605a7`](https://github.com/WebArtWork/ngx-packages/commit/c5605a7e496b6a0379524f84d371198efd264288)]:
+    - @wawjs/ngx-fabric@22.1.0
+
 ## 22.2.1
 
 ### Patch Changes
