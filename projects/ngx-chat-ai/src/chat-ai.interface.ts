@@ -1,6 +1,7 @@
 import { InjectionToken, type Signal } from '@angular/core';
 import type { FirebaseApp } from 'firebase/app';
 import type { User } from 'firebase/auth';
+import type * as FirestoreModule from 'firebase/firestore';
 import type { Timestamp } from 'firebase/firestore';
 
 /** A person visitors chat with. The AI answers on their behalf, following the persona and the AI rules. */
@@ -77,13 +78,27 @@ export function pendingReplyId(conversation: Conversation): string | null {
  * project, so the package uses the app's Firebase app and user instead of creating its own.
  */
 export interface NgxChatAiAuth {
-	/** The signed-in user (anonymous or not), or `null`. */
-	user: Signal<{ uid: string; isAnonymous?: boolean } | null>;
+	/**
+	 * The signed-in user (anonymous or not), in your app's own shape, or `null`. The package only
+	 * watches it for sign-in changes; ids come from `session()`.
+	 */
+	user: Signal<unknown>;
 	/**
 	 * The Firebase app and the current user. With `createGuest`, sign in anonymously when nobody is
 	 * signed in, so visitors can chat without an account.
 	 */
 	session(createGuest?: boolean): Promise<{ app: FirebaseApp; user: User | null }>;
+}
+
+/** The Firestore modular SDK, loaded on first use so it stays out of the initial bundle. */
+export type FirestoreSdk = typeof FirestoreModule;
+
+/** What `ChatAiFirebaseService.connection()` returns: the app, its signed-in user and Firestore. */
+export interface ChatAiConnection {
+	app: FirebaseApp;
+	user: User;
+	sdk: FirestoreSdk;
+	db: FirestoreModule.Firestore;
 }
 
 export interface NgxChatAiConfig {

@@ -7,13 +7,13 @@ import {
 	AI_REPLY_LEASE_MS,
 	pendingReplyId,
 	type AiProfile,
+	type ChatAiConnection,
 	type Conversation,
 	type ConversationMessage,
 	type ConversationStatus,
+	type FirestoreSdk,
 } from './chat-ai.interface';
 import { ChatAiService } from './chat-ai.service';
-
-type FirestoreSdk = typeof import('firebase/firestore');
 
 /**
  * Conversations between visitors and personas in Firestore (`conversations/{uid}_{profileId}` with a
@@ -27,7 +27,7 @@ export class ConversationService {
 	private readonly _rules = inject(AiRulesService);
 	private readonly _running = new Set<string>();
 
-	connection(createGuest = false) {
+	connection(createGuest = false): Promise<ChatAiConnection> {
 		return this._firebase.connection(createGuest);
 	}
 
