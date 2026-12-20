@@ -248,7 +248,7 @@ interface ThreadMessage {
 					</li>
 				}
 				@if (typingName(); as name) {
-					<li role="status" class="nca-thread__typing">
+					<li class="nca-thread__typing">
 						<span class="nca-thread__dots" aria-hidden="true">
 							@for (delay of ['0ms', '150ms', '300ms']; track delay) {
 								<span
@@ -257,7 +257,11 @@ interface ThreadMessage {
 								></span>
 							}
 						</span>
-						<span [translate]="'{{name}} is typing…'" [vars]="{ name }"></span>
+						<span
+							role="status"
+							[translate]="'{{name}} is typing…'"
+							[vars]="{ name }"
+						></span>
 					</li>
 				}
 			</ol>

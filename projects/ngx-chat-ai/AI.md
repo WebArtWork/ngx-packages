@@ -45,4 +45,6 @@ answers from the conversations page.
 - Components use `ViewEncapsulation.None` with `nca-` classes and the shared `NGX_CHAT_AI_BASE_STYLES`,
   reading `--c-*` theme variables with fallbacks. No Tailwind, no icon font: icons are inline SVG.
 - Every UI text goes through `translate`. No em dashes in any text.
-- Specs in `src/*.spec.ts` (`npm run test:chat-ai`).
+- Specs in `src/*.spec.ts` (`npm run test:chat-ai`): the rules model, and for every component the accessible
+  names, ARIA state and keyboard use, with an axe check. Fakes and helpers are in `src/testing/chat-ai.testing.ts`.
+  Add or update a spec when you add or change a component.
