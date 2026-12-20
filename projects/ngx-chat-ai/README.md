@@ -58,19 +58,28 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Routes:
+Routes. The pages are in their own entry points, `@wawjs/ngx-chat-ai/chat` and
+`@wawjs/ngx-chat-ai/admin`, so load them lazily: then the first download of every other page only
+carries the small setup and services from `@wawjs/ngx-chat-ai`.
 
 ```ts
-import { AiRulesPageComponent, ChatPageComponent, ConversationsPageComponent } from '@wawjs/ngx-chat-ai';
-
 export const routes: Routes = [
-	{ path: 'chat/:profileId', component: ChatPageComponent },
+	{
+		path: 'chat/:profileId',
+		loadComponent: () => import('@wawjs/ngx-chat-ai/chat').then((m) => m.ChatPageComponent),
+	},
 	{
 		path: 'admin',
 		canActivate: [adminGuard], // your own guard
 		children: [
-			{ path: 'conversations', component: ConversationsPageComponent },
-			{ path: 'ai-rules', component: AiRulesPageComponent },
+			{
+				path: 'conversations',
+				loadComponent: () => import('@wawjs/ngx-chat-ai/admin').then((m) => m.ConversationsPageComponent),
+			},
+			{
+				path: 'ai-rules',
+				loadComponent: () => import('@wawjs/ngx-chat-ai/admin').then((m) => m.AiRulesPageComponent),
+			},
 		],
 	},
 ];

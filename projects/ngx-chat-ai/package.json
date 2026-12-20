@@ -2,7 +2,9 @@
 	"name": "@wawjs/ngx-chat-ai",
 	"version": "22.0.0",
 	"exports": {
-		".": "./public-api.ts"
+		".": "./public-api.ts",
+		"./chat": "./chat/public-api.ts",
+		"./admin": "./admin/public-api.ts"
 	},
 	"description": "AI chats with your team's personas on Firebase AI Logic: conversations with human handover in Firestore, configurable AI rules, and chat and admin pages.",
 	"license": "MIT",
