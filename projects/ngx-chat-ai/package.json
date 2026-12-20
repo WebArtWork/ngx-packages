@@ -1,0 +1,58 @@
+{
+	"name": "@wawjs/ngx-chat-ai",
+	"version": "22.0.0",
+	"exports": {
+		".": "./public-api.ts"
+	},
+	"description": "AI chats with your team's personas on Firebase AI Logic: conversations with human handover in Firestore, configurable AI rules, and chat and admin pages.",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WebArtWork/ngx-packages.git",
+		"directory": "projects/ngx-chat-ai"
+	},
+	"funding": [
+		{
+			"type": "website",
+			"url": "http://wawjs.dev/fund"
+		},
+		{
+			"type": "opencollective",
+			"url": "https://opencollective.com/wawjs"
+		}
+	],
+	"dependencies": {
+		"@wawjs/ngx-translate": "^22.0.18"
+	},
+	"peerDependencies": {
+		"@angular/core": "^22.0.0",
+		"@angular/common": "^22.0.0",
+		"@angular/forms": "^22.0.0",
+		"@angular/router": "^22.0.0",
+		"rxjs": "^7.5.0",
+		"firebase": "^13.0.0"
+	},
+	"engines": {
+		"node": ">=24",
+		"npm": ">=11"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"sideEffects": false,
+	"keywords": [
+		"angular",
+		"angular-library",
+		"ngx",
+		"typescript",
+		"ngx-chat-ai",
+		"chat",
+		"ai",
+		"gemini",
+		"firebase",
+		"firestore",
+		"waw",
+		"web-art-work"
+	],
+	"homepage": "https://ngx-app.webart.work/chat-ai"
+}

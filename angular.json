@@ -346,6 +346,43 @@
 				}
 			}
 		},
+		"ngx-chat-ai": {
+			"projectType": "library",
+			"root": "projects/ngx-chat-ai",
+			"sourceRoot": "projects/ngx-chat-ai/src",
+			"prefix": "lib",
+			"architect": {
+				"build": {
+					"builder": "@angular/build:library",
+					"options": {
+						"tsConfig": "projects/ngx-chat-ai/tsconfig.lib.json",
+						"outputPath": "dist/ngx-chat-ai",
+						"assets": [
+							"projects/ngx-chat-ai/AI.md",
+							"projects/ngx-chat-ai/CHANGELOG.md",
+							"projects/ngx-chat-ai/firestore.rules"
+						],
+						"allowedNonPeerDependencies": ["^@wawjs/"]
+					},
+					"configurations": {
+						"production": {
+							"tsConfig": "projects/ngx-chat-ai/tsconfig.lib.prod.json"
+						},
+						"development": {
+							"compilationMode": "full"
+						}
+					},
+					"defaultConfiguration": "production"
+				},
+				"test": {
+					"builder": "@angular/build:unit-test",
+					"options": {
+						"tsConfig": "projects/ngx-chat-ai/tsconfig.spec.json",
+						"buildTarget": "::development"
+					}
+				}
+			}
+		},
 		"ngx-tinymce": {
 			"projectType": "library",
 			"root": "projects/ngx-tinymce",

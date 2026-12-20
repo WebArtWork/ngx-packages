@@ -1,0 +1,514 @@
+<div class="nca-rules__stack">
+	<header>
+		<h1 class="nca-title" translate>AI rules</h1>
+		<p class="nca-rules__lead" translate>
+			How the chat AI talks with people. Pick one option per group and switch extra rules on
+			or off. Every rule and group can be edited, and you can add your own. Changes apply to
+			the next AI reply after you save.
+		</p>
+	</header>
+
+	@if (failed()) {
+		<p role="alert" class="nca-rules__notice" translate>
+			Could not load the saved AI rules, so the defaults are shown. Saving may not work until
+			the Firestore rules are deployed.
+		</p>
+	}
+	@if (!remote()) {
+		<p role="status" class="nca-muted" translate>Loading the AI rules...</p>
+	} @else {
+		<!-- Always on -->
+		<section class="nca-card" aria-labelledby="nca-core-title">
+			<h2 id="nca-core-title" class="nca-heading nca-rules__h">
+				<svg
+					class="nca-icon"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<rect x="5" y="11" width="14" height="10" rx="2" />
+					<path d="M8 11V7a4 4 0 0 1 8 0v4" />
+				</svg>
+				<span translate>Always on</span>
+			</h2>
+			<p class="nca-muted" translate>
+				Sent with every reply and never switched off. You can change their wording, except
+				the honesty rule.
+			</p>
+			<ul class="nca-rules__list">
+				@for (rule of catalog().core; track rule.id) {
+					<li class="nca-rules__item">
+						<div class="nca-rules__row">
+							<div class="nca-rules__grow">
+								<ng-container
+									*ngTemplateOutlet="ruleText; context: { $implicit: rule }"
+								/>
+							</div>
+							<ng-container
+								*ngTemplateOutlet="ruleActions; context: { $implicit: rule }"
+							/>
+						</div>
+						@if (isEditing('rule', rule.id)) {
+							<ng-container *ngTemplateOutlet="editorTpl" />
+						}
+					</li>
+				}
+			</ul>
+		</section>
+
+		<!-- One choice per group -->
+		<div class="nca-rules__groups">
+			@for (group of catalog().groups; track group.id) {
+				<fieldset class="nca-card">
+					<legend class="nca-sr-only">{{ group.title }}</legend>
+					<div class="nca-rules__row">
+						<div class="nca-rules__grow" aria-hidden="true">
+							<h2 class="nca-heading nca-rules__h">
+								@if (group.builtIn && !group.edited) {
+									<span [translate]="group.title">{{ group.title }}</span>
+								} @else {
+									<span>{{ group.title }}</span>
+								}
+								@if (group.edited) {
+									<span class="nca-badge nca-badge--accent" translate
+										>Edited</span
+									>
+								}
+								@if (!group.builtIn) {
+									<span class="nca-badge" translate>Yours</span>
+								}
+							</h2>
+							@if (group.description) {
+								<p class="nca-muted">
+									@if (group.builtIn && !group.edited) {
+										<span [translate]="group.description">{{
+											group.description
+										}}</span>
+									} @else {
+										{{ group.description }}
+									}
+								</p>
+							}
+						</div>
+						<span class="nca-rules__actions">
+							<button
+								class="nca-icon-btn"
+								type="button"
+								[attr.aria-label]="'Edit group ' + group.title"
+								(click)="editGroup(group)"
+							>
+								<ng-container *ngTemplateOutlet="editIcon" />
+							</button>
+							@if (group.builtIn && group.edited) {
+								<button
+									class="nca-icon-btn"
+									type="button"
+									[attr.aria-label]="'Reset group ' + group.title"
+									(click)="resetGroup(group)"
+								>
+									<ng-container *ngTemplateOutlet="resetIcon" />
+								</button>
+							}
+							@if (!group.builtIn) {
+								<button
+									class="nca-icon-btn"
+									type="button"
+									[attr.aria-label]="'Delete group ' + group.title"
+									(click)="deleteGroup(group)"
+								>
+									<ng-container *ngTemplateOutlet="deleteIcon" />
+								</button>
+							}
+						</span>
+					</div>
+					@if (isEditing('group', group.id)) {
+						<ng-container *ngTemplateOutlet="editorTpl" />
+					}
+
+					<div class="nca-rules__list">
+						@if (group.optional) {
+							<label class="nca-rules__item nca-rules__row nca-rules__pick">
+								<input
+									class="nca-check"
+									type="radio"
+									[name]="'nca-group-' + group.id"
+									[checked]="choice(group) === ''"
+									(change)="choose(group, '')"
+								/>
+								<span class="nca-rules__grow">
+									<span class="nca-rules__title" translate>No preference</span>
+									<span class="nca-rules__text" translate
+										>Follow each persona's own communication style.</span
+									>
+								</span>
+							</label>
+						}
+						@for (rule of group.rules; track rule.id) {
+							<div class="nca-rules__item">
+								<div class="nca-rules__row">
+									<input
+										class="nca-check"
+										type="radio"
+										[id]="'nca-rule-' + rule.id"
+										[name]="'nca-group-' + group.id"
+										[checked]="choice(group) === rule.id"
+										(change)="choose(group, rule.id)"
+									/>
+									<label
+										class="nca-rules__grow nca-rules__pick"
+										[for]="'nca-rule-' + rule.id"
+									>
+										<ng-container
+											*ngTemplateOutlet="
+												ruleText;
+												context: { $implicit: rule }
+											"
+										/>
+									</label>
+									<ng-container
+										*ngTemplateOutlet="
+											ruleActions;
+											context: { $implicit: rule }
+										"
+									/>
+								</div>
+								@if (isEditing('rule', rule.id)) {
+									<ng-container *ngTemplateOutlet="editorTpl" />
+								}
+							</div>
+						}
+						@if (isEditing('rule', '') && editorModel().group === group.id) {
+							<ng-container *ngTemplateOutlet="editorTpl" />
+						} @else {
+							<button
+								class="nca-btn nca-btn--ghost nca-rules__add"
+								type="button"
+								(click)="newRule(group.id)"
+							>
+								<ng-container *ngTemplateOutlet="addIcon" />
+								<span translate>Add option</span>
+							</button>
+						}
+					</div>
+				</fieldset>
+			}
+
+			<div class="nca-rules__new">
+				@if (isEditing('group', '')) {
+					<div style="width: 100%">
+						<h2 class="nca-heading" translate>New group</h2>
+						<ng-container *ngTemplateOutlet="editorTpl" />
+					</div>
+				} @else {
+					<button class="nca-btn" type="button" (click)="newGroup()">
+						<ng-container *ngTemplateOutlet="addIcon" />
+						<span translate>Add group</span>
+					</button>
+				}
+			</div>
+		</div>
+
+		<!-- Extra rules: built-in and the project's own -->
+		<section class="nca-card" aria-labelledby="nca-extras-title">
+			<h2 id="nca-extras-title" class="nca-heading" translate>Extra rules</h2>
+			<p class="nca-muted" translate>
+				Each one is switched on or off by itself. Write rules as instructions to the AI, in
+				English.
+			</p>
+			<div class="nca-rules__list">
+				@for (rule of catalog().extras; track rule.id) {
+					<div class="nca-rules__item">
+						<div class="nca-rules__row">
+							<input
+								class="nca-check"
+								type="checkbox"
+								[id]="'nca-rule-' + rule.id"
+								[checked]="isOn(rule.id)"
+								(change)="toggle(rule.id)"
+							/>
+							<label
+								class="nca-rules__grow nca-rules__pick"
+								[for]="'nca-rule-' + rule.id"
+							>
+								<ng-container
+									*ngTemplateOutlet="ruleText; context: { $implicit: rule }"
+								/>
+							</label>
+							<ng-container
+								*ngTemplateOutlet="ruleActions; context: { $implicit: rule }"
+							/>
+						</div>
+						@if (isEditing('rule', rule.id)) {
+							<ng-container *ngTemplateOutlet="editorTpl" />
+						}
+					</div>
+				}
+				@if (isEditing('rule', '') && !editorModel().group) {
+					<ng-container *ngTemplateOutlet="editorTpl" />
+				} @else {
+					<button
+						class="nca-btn nca-btn--ghost nca-rules__add"
+						type="button"
+						(click)="newRule()"
+					>
+						<ng-container *ngTemplateOutlet="addIcon" />
+						<span translate>Add rule</span>
+					</button>
+				}
+			</div>
+		</section>
+
+		<!-- What the model gets: the persona is picked in the bar at the bottom. -->
+		<section class="nca-card" aria-labelledby="nca-preview-title">
+			<h2 id="nca-preview-title" class="nca-heading" translate>What the AI receives</h2>
+			<p class="nca-muted" translate>
+				The full instructions for the persona picked below, with your unsaved changes.
+			</p>
+			<pre class="nca-rules__preview" aria-label="Instructions preview">{{
+				previewText()
+			}}</pre>
+		</section>
+	}
+</div>
+
+@if (remote()) {
+	<!-- Always visible: the preview persona, the save state and Save. -->
+	<div class="nca-rules__bar">
+		<label class="nca-rules__persona">
+			<span translate>Persona</span>
+			<select
+				class="nca-input"
+				[formField]="previewForm.profile"
+				aria-label="Persona for the preview"
+			>
+				@for (profile of profiles(); track profile.id) {
+					<option [value]="profile.id">{{ profile.name }}</option>
+				}
+			</select>
+		</label>
+		<p class="nca-rules__status" role="status">
+			@if (saveError()) {
+				<span class="nca-alert" translate>Could not save. Try again.</span>
+			} @else if (dirty() && !remote()?.saved) {
+				<span translate
+					>These are the default rules. Save to start using your own choice.</span
+				>
+			} @else if (dirty()) {
+				<span translate>You have unsaved changes.</span>
+			} @else if (savedNote()) {
+				<span translate>Saved. The next AI reply uses these rules.</span>
+			}
+		</p>
+		@if (dirty()) {
+			<div class="nca-rules__bar-actions">
+				@if (remote()?.saved) {
+					<button class="nca-btn" type="button" (click)="discard()" translate>
+						Discard
+					</button>
+				}
+				<button
+					class="nca-btn nca-btn--primary"
+					type="button"
+					[disabled]="saving()"
+					(click)="save()"
+					translate
+				>
+					Save
+				</button>
+			</div>
+		}
+	</div>
+}
+
+<!-- A rule's title, badges and the text the AI gets. -->
+<ng-template #ruleText let-rule>
+	<span class="nca-rules__title">
+		@if (rule.builtIn && !rule.edited) {
+			<span [translate]="rule.title">{{ rule.title }}</span>
+		} @else {
+			<span>{{ rule.title }}</span>
+		}
+		@if (rule.locked) {
+			<span class="nca-badge" translate>Required</span>
+		}
+		@if (rule.edited) {
+			<span class="nca-badge nca-badge--accent" translate>Edited</span>
+		}
+		@if (!rule.builtIn) {
+			<span class="nca-badge" translate>Yours</span>
+		}
+	</span>
+	<span class="nca-rules__text">{{ rule.text }}</span>
+</ng-template>
+
+<!-- Edit, reset (edited built-in) and delete (own rule). -->
+<ng-template #ruleActions let-rule>
+	@if (!rule.locked) {
+		<span class="nca-rules__actions">
+			<button
+				class="nca-icon-btn"
+				type="button"
+				[attr.aria-label]="'Edit ' + rule.title"
+				(click)="editRule(rule)"
+			>
+				<ng-container *ngTemplateOutlet="editIcon" />
+			</button>
+			@if (rule.builtIn && rule.edited) {
+				<button
+					class="nca-icon-btn"
+					type="button"
+					[attr.aria-label]="'Reset ' + rule.title"
+					(click)="resetRule(rule)"
+				>
+					<ng-container *ngTemplateOutlet="resetIcon" />
+				</button>
+			}
+			@if (!rule.builtIn) {
+				<button
+					class="nca-icon-btn"
+					type="button"
+					[attr.aria-label]="'Delete ' + rule.title"
+					(click)="deleteRule(rule)"
+				>
+					<ng-container *ngTemplateOutlet="deleteIcon" />
+				</button>
+			}
+		</span>
+	}
+</ng-template>
+
+<!-- The inline editor for a rule or a group. -->
+<ng-template #editorTpl>
+	@let open = editor();
+	@if (open) {
+		<form class="nca-rules__editor" (submit)="$event.preventDefault(); saveEditor()">
+			<label class="nca-field">
+				<span translate>Title</span>
+				<input class="nca-input" [formField]="editorForm.title" />
+			</label>
+			@if (open.kind === 'rule') {
+				<label class="nca-field">
+					<span translate>Instruction for the AI</span>
+					<textarea
+						class="nca-input"
+						[formField]="editorForm.text"
+						placeholder="When someone asks about prices, point them to the pricing page."
+					></textarea>
+					<span class="nca-rules__count"
+						>{{ editorModel().text.length }} / {{ textMax }}</span
+					>
+				</label>
+				@if (!open.builtIn && !open.core) {
+					<label class="nca-field">
+						<span translate>Group</span>
+						<select class="nca-input" [formField]="editorForm.group">
+							<option value="" translate>None (extra rule)</option>
+							@for (group of catalog().groups; track group.id) {
+								<option [value]="group.id">{{ group.title }}</option>
+							}
+						</select>
+					</label>
+				}
+			} @else {
+				<label class="nca-field">
+					<span translate>Description</span>
+					<input class="nca-input" [formField]="editorForm.description" />
+				</label>
+				<label class="nca-rules__inline">
+					<input class="nca-check" type="checkbox" [formField]="editorForm.optional" />
+					<span translate>Offer "No preference"</span>
+				</label>
+			}
+			@if (open.builtIn) {
+				<p class="nca-muted nca-small" translate>
+					This is a built-in default. Your version is saved for this project, and Reset
+					brings the default back.
+				</p>
+			}
+			@if (editorError()) {
+				<p role="alert" class="nca-alert" translate>
+					Could not save this change. Try again.
+				</p>
+			}
+			<div class="nca-rules__buttons">
+				<button class="nca-btn" type="button" (click)="closeEditor()" translate>
+					Cancel
+				</button>
+				<button
+					class="nca-btn nca-btn--primary"
+					type="submit"
+					[disabled]="!canSaveEditor() || editorBusy()"
+					translate
+				>
+					Save
+				</button>
+			</div>
+		</form>
+	}
+</ng-template>
+
+<ng-template #addIcon>
+	<svg
+		class="nca-icon"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
+		<path d="M12 5v14M5 12h14" />
+	</svg>
+</ng-template>
+<ng-template #editIcon>
+	<svg
+		class="nca-icon"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
+		<path d="M12 20h9" />
+		<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+	</svg>
+</ng-template>
+<ng-template #resetIcon>
+	<svg
+		class="nca-icon"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
+		<path d="M3 12a9 9 0 1 0 3-6.7" />
+		<path d="M3 4v5h5" />
+	</svg>
+</ng-template>
+<ng-template #deleteIcon>
+	<svg
+		class="nca-icon"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
+		<path d="M3 6h18" />
+		<path d="M8 6V4h8v2" />
+		<path d="M19 6l-1 14H6L5 6" />
+		<path d="M10 11v6M14 11v6" />
+	</svg>
+</ng-template>
