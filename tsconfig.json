@@ -29,6 +29,7 @@
 			"@wawjs/ngx-translate": ["dist/ngx-translate"],
 			"@wawjs/ngx-translate-firebase": ["dist/ngx-translate-firebase"],
 			"@wawjs/ngx-feedback": ["dist/ngx-feedback"],
+			"@wawjs/ngx-chat-ai": ["dist/ngx-chat-ai"],
 			"@wawjs/ngx-ui": ["dist/ngx-ui"],
 		}
 	},

@@ -24,6 +24,7 @@ const _libs = [
 	'ngx-map',
 	'ngx-fabric',
 	'ngx-feedback',
+	'ngx-chat-ai',
 ];
 
 const _failedLibs = [];
