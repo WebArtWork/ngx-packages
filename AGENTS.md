@@ -23,7 +23,7 @@ Current library packages:
 - `ngx-tinymce`: TinyMCE integration.
 - `ngx-translate-firebase`: custom translations stored in Firestore, a key selector and an editor page.
 - `ngx-feedback`: a hotkey panel on every page with the page explanation and feedback chats in Firestore (webart-work by default, or the app's own Firebase project with the shipped `firestore.rules`).
-- `ngx-chat-ai`: AI chats with an app's team personas on Firebase AI Logic, conversations with human handover in the app's own Firestore, editable AI rules, and chat, conversations and AI rules pages (shipped `firestore.rules`).
+- `ngx-chat-ai`: AI chats with an app's team personas on Firebase AI Logic, conversations with human handover in the app's own Firestore, editable AI rules, and chat, conversations and AI rules pages (shipped `firestore.rules`). The pages are secondary entry points (`@wawjs/ngx-chat-ai/chat`, `@wawjs/ngx-chat-ai/admin`), declared in the package's `exports` field, which `@angular/build:library` reads; code they share with the main entry point goes into shared chunks, not copies.
 
 When changing a package, also consider its page in `ngx-app`: it is the live example and the integration check for package consumers. Try the change there with the pkg.pr.new preview build of the pull request (see "Pull requests and releases").
 

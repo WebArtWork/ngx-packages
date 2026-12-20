@@ -11,10 +11,15 @@ answers from the conversations page.
 
 1. `npm i @wawjs/ngx-chat-ai firebase`.
 2. `provideNgxChatAi({ auth, model, profiles, facts })` in `app.config.ts`. `auth` returns the app's sign-in
-   service (`user` signal and `session(createGuest?) => { app, user }`); it is called in an injection
-   context. The package never creates its own Firebase app.
-3. Routes: `ChatPageComponent` (`chat/:profileId`), and behind the app's admin guard
-   `ConversationsPageComponent` and `AiRulesPageComponent`. Give each a fixed-height container.
+   service; it is called in an injection context. `user` is a signal of the app's own user type (or
+   `null`), only watched for sign-in changes, so the app's service fits as is. `session(createGuest?)`
+   must return `{ app, user }` with a Firebase `User`, whose `uid` names the conversations. The package
+   never creates its own Firebase app. `ChatAiFirebaseService.connection()` returns `ChatAiConnection`
+   (`app`, `user`, `db`, `sdk`, with `sdk` typed as `FirestoreSdk`).
+3. Routes, loaded lazily: `ChatPageComponent` from `@wawjs/ngx-chat-ai/chat` (`chat/:profileId`), and
+   behind the app's admin guard `ConversationsPageComponent` and `AiRulesPageComponent` from
+   `@wawjs/ngx-chat-ai/admin`. Give each a fixed-height container. Never import the pages eagerly: the
+   main entry point holds only setup, rules and services, so pages that do not chat stay light.
 4. Copy `firestore.rules` into the app's rules, adapt `isChatAdmin()` to the app's admins, deploy. Enable
    Anonymous sign-in and Firebase AI Logic. Call `ConversationService.seedProfiles()` when an admin signs
    in, so `aiProfiles` has the personas (the rules require them).

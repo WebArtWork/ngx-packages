@@ -2,6 +2,7 @@ import { inject, Service } from '@angular/core';
 import type { DocumentData, Unsubscribe } from 'firebase/firestore';
 import { DEFAULT_ENABLED_AI_RULES, type StoredAiRule, type StoredAiRuleGroup } from './ai-rules';
 import { ChatAiFirebaseService } from './chat-ai.firebase';
+import type { ChatAiConnection } from './chat-ai.interface';
 
 export interface AiRulesState {
 	/** Ids of the rules that are on. */
@@ -153,7 +154,7 @@ export class AiRulesService {
 		await sdk.deleteDoc(sdk.doc(db, 'aiRuleGroups', id));
 	}
 
-	private _connection() {
+	private _connection(): Promise<ChatAiConnection> {
 		return this._firebase.connection();
 	}
 

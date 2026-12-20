@@ -14,10 +14,5 @@ export * from './src/chat-ai.service';
 export * from './src/conversation.service';
 export * from './src/chat-unread.service';
 
-/*
- *	UI
- */
-export * from './src/chat-thread.component';
-export * from './src/chat-page.component';
-export * from './src/conversations-page.component';
-export * from './src/ai-rules-page.component';
+// Pages live in their own entry points, so apps load them only on the routes that use them:
+// `@wawjs/ngx-chat-ai/chat` (chat page and thread) and `@wawjs/ngx-chat-ai/admin` (team pages).

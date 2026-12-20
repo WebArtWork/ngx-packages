@@ -37,7 +37,8 @@ import { provideNgxChatAi } from '@wawjs/ngx-chat-ai';
 export const appConfig: ApplicationConfig = {
 	providers: [
 		provideNgxChatAi({
-			// Any service with `user` (a signal) and `session(createGuest?)` returning { app, user }.
+			// Your sign-in service: `user` is a signal of your own user type (or null), only watched
+			// for sign-in changes; `session(createGuest?)` returns { app, user } with Firebase's `User`.
 			auth: () => inject(AuthService),
 			model: 'gemini-3.5-flash-lite',
 			profiles: [
@@ -58,19 +59,28 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Routes:
+Routes. The pages are in their own entry points, `@wawjs/ngx-chat-ai/chat` and
+`@wawjs/ngx-chat-ai/admin`, so load them lazily: then the first download of every other page only
+carries the small setup and services from `@wawjs/ngx-chat-ai`.
 
 ```ts
-import { AiRulesPageComponent, ChatPageComponent, ConversationsPageComponent } from '@wawjs/ngx-chat-ai';
-
 export const routes: Routes = [
-	{ path: 'chat/:profileId', component: ChatPageComponent },
+	{
+		path: 'chat/:profileId',
+		loadComponent: () => import('@wawjs/ngx-chat-ai/chat').then((m) => m.ChatPageComponent),
+	},
 	{
 		path: 'admin',
 		canActivate: [adminGuard], // your own guard
 		children: [
-			{ path: 'conversations', component: ConversationsPageComponent },
-			{ path: 'ai-rules', component: AiRulesPageComponent },
+			{
+				path: 'conversations',
+				loadComponent: () => import('@wawjs/ngx-chat-ai/admin').then((m) => m.ConversationsPageComponent),
+			},
+			{
+				path: 'ai-rules',
+				loadComponent: () => import('@wawjs/ngx-chat-ai/admin').then((m) => m.AiRulesPageComponent),
+			},
 		],
 	},
 ];
@@ -80,6 +90,18 @@ The pages fill the height they are given, so place them in a container with a fi
 example between a top bar and a bottom menu). `ChatPageComponent` also takes a `profileId` input.
 
 `ChatUnreadService` gives unread reply counts per persona, for example for badges on team cards.
+
+## Services
+
+From `@wawjs/ngx-chat-ai`:
+
+- `ConversationService`: conversations, replies and handover. Call `seedProfiles()` once when an admin
+  signs in (see Firebase below).
+- `AiRulesService`: reads and saves the AI rules.
+- `ChatAiFirebaseService.connection(createGuest?)`: returns a `ChatAiConnection` with `app`, the
+  signed-in Firebase `user`, `db` (Firestore) and `sdk` (the Firestore modular SDK, typed as
+  `FirestoreSdk` and loaded on first use, so it stays out of your first download). Use it to reach
+  the same Firestore from your own code.
 
 ## Firebase
 
